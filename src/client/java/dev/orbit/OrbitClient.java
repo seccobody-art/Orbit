@@ -25,7 +25,6 @@ public class OrbitClient implements ClientModInitializer {
 		openSkinsKey = KeyMappingHelper.registerKeyMapping(
 			new KeyMapping(
 				"key.orbit.open_skins",
-				InputConstants.Type.KEYSYM,
 				InputConstants.KEY_K,
 				CATEGORY
 			)
@@ -33,8 +32,8 @@ public class OrbitClient implements ClientModInitializer {
 
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			while (openSkinsKey.consumeClick()) {
-				if (client.player != null && client.screen == null) {
-					client.setScreen(new OrbitSkinScreen(Component.literal("Orbit Skins"), null));
+				if (client.player != null) {
+					client.gui.setScreen(new OrbitSkinScreen(Component.literal("Orbit Skins"), null));
 				}
 			}
 		});
