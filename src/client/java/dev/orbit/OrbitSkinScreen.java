@@ -1,224 +1,500 @@
 package dev.orbit;
 
 import java.io.IOException;
+import java.io.Reader;
+import java.io.Writer;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.Properties;
 import java.util.stream.Stream;
-
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
 public class OrbitSkinScreen extends Screen {
-	private static final int BG = 0xF0121218;
-	private static final int HEADER = 0xFF1A1A24;
-	private static final int SIDEBAR = 0xFF16161E;
-	private static final int CARD = 0xFF22222E;
-	private static final int CARD_HOVER = 0xFF2C2C3C;
-	private static final int ACCENT = 0xFF5B8CFF;
-	private static final int TEXT = 0xFFFFFFFF;
-	private static final int MUTED = 0xFF8A8AA0;
 
-	private static final int HEADER_H = 22;
-	private static final int SIDE_W = 84;
-	private static final int RIGHT_W = 112;
-	private static final int CARD_W = 74;
-	private static final int CARD_H = 40;
-	private static final int GAP = 6;
-	private static final String[] TABS = {"Skinler", "Emote", "Sosyal"};
+    private static final int BG = -267251176;
+    private static final int HEADER = -15066588;
+    private static final int SIDEBAR = -15329762;
+    private static final int CARD = -14540242;
+    private static final int CARD_HOVER = -13882308;
+    private static final int ACCENT = -10777345;
+    private static final int ACCENT_HOVER = -8740097;
+    private static final int TEXT = -1;
+    private static final int MUTED = -7697760;
+    private static final int ERROR = 0xFFFF6B6B;
+    private static final int INPUT_BG = 0xFF0B0B10;
 
-	private final Screen parent;
-	private final List<Path> skins = new ArrayList<>();
-	private int selected = -1;
-	private int scroll = 0;
-	private int tab = 0;
+    private static final int HEADER_H = 22;
+    private static final int SIDE_W = 84;
+    private static final int RIGHT_W = 112;
+    private static final int CARD_SIZE = 56;
+    private static final int GAP = 4;
+    private static final int MAX_NAME = 20;
 
-	private int px, py, pw, ph;
-	private int gridX, gridY, gridW, cols, rowsVisible;
+    private static final String UNNAMED = "\u0130simsiz";
+    private static final String DUPLICATE = "Bu isimde bir skin zaten var";
+    private static final String DUPLICATE_L1 = "Bu isimde bir skin";
+    private static final String DUPLICATE_L2 = "zaten var";
+    private static final String[] TABS = {"Skinler", "Emote", "Sosyal"};
 
-	public OrbitSkinScreen(Component title, Screen parent) {
-		super(title);
-		this.parent = parent;
-	}
+    private static final String NAMES_FILE = "names.properties";
 
-	@Override
-	protected void init() {
-		skins.clear();
-		try {
-			Path dir = FabricLoader.getInstance().getGameDir().resolve("orbit").resolve("skins");
-			Files.createDirectories(dir);
-			try (Stream<Path> files = Files.list(dir)) {
-				files.filter(p -> p.getFileName().toString().toLowerCase().endsWith(".png"))
-					.sorted()
-					.forEach(skins::add);
-			}
-		} catch (IOException e) {
-			OrbitClient.LOGGER.error("Skin klasoru okunamadi", e);
-		}
-	}
+    private final Screen parent;
+    private final List<SkinEntry> skins = new ArrayList<>();
+    private final Properties names = new Properties();
+    private Path namesPath;
 
-	private void layout() {
-		pw = Math.min(this.width - 16, 470);
-		ph = Math.min(this.height - 16, 260);
-		px = (this.width - pw) / 2;
-		py = (this.height - ph) / 2;
-		gridX = px + SIDE_W + 8;
-		gridY = py + HEADER_H + 8;
-		gridW = pw - SIDE_W - RIGHT_W - 24;
-		cols = Math.max(1, (gridW + GAP) / (CARD_W + GAP));
-		rowsVisible = Math.max(1, (ph - HEADER_H - 16 + GAP) / (CARD_H + GAP));
-	}
+    private int selected = -1;
+    private int scroll = 0;
+    private int tab = 0;
 
-	private static boolean inside(double mx, double my, int x, int y, int w, int h) {
-		return mx >= x && mx < x + w && my >= y && my < y + h;
-	}
+    private boolean editing = false;
+    private final StringBuilder editBuf = new StringBuilder();
+    private String editError = null;
 
-	private void outline(GuiGraphicsExtractor g, int x, int y, int w, int h, int color) {
-		g.fill(x, y, x + w, y + 1, color);
-		g.fill(x, y + h - 1, x + w, y + h, color);
-		g.fill(x, y, x + 1, y + h, color);
-		g.fill(x + w - 1, y, x + w, y + h, color);
-	}
+    private int px, py, pw, ph;
+    private int gridX, gridY, gridW, cols, rowsVisible;
+    private int rpX, rpY, rpH;
 
-	private String skinName(int i) {
-		String n = skins.get(i).getFileName().toString();
-		return n.substring(0, n.length() - 4);
-	}
+    private static final class SkinEntry {
+        final Path path;
+        final String file;
+        final boolean slim;
+        boolean loaded;
+        SkinRenderer.Texture tex;
+        int[] cardRuns;
 
-	private boolean isSlim(int i) {
-		return skinName(i).toLowerCase().endsWith("_slim");
-	}
+        SkinEntry(Path path) {
+            this.path = path;
+            this.file = path.getFileName().toString();
+            this.slim = file.toLowerCase(Locale.ROOT).endsWith("_slim.png");
+        }
 
-	@Override
-	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
-		super.extractRenderState(g, mouseX, mouseY, delta);
-		layout();
+        SkinRenderer.Texture texture() {
+            if (!loaded) {
+                loaded = true;
+                tex = SkinRenderer.load(path, slim);
+            }
+            return tex;
+        }
+    }
 
-		g.fill(px, py, px + pw, py + ph, BG);
-		g.fill(px, py, px + pw, py + HEADER_H, HEADER);
-		g.fill(px, py + HEADER_H, px + pw, py + HEADER_H + 1, ACCENT);
-		g.text(this.font, "Orbit", px + 10, py + 7, ACCENT, true);
-		g.text(this.font, "Skin Yoneticisi", px + 48, py + 7, MUTED, true);
-		g.text(this.font, "X", px + pw - 14, py + 7, TEXT, true);
+    public OrbitSkinScreen(Component title, Screen parent) {
+        super(title);
+        this.parent = parent;
+    }
 
-		g.fill(px, py + HEADER_H + 1, px + SIDE_W, py + ph, SIDEBAR);
-		for (int t = 0; t < TABS.length; t++) {
-			int ty = py + HEADER_H + 8 + t * 24;
-			boolean active = t == tab;
-			boolean hover = inside(mouseX, mouseY, px + 6, ty, SIDE_W - 12, 20);
-			if (active) {
-				g.fill(px + 6, ty, px + SIDE_W - 6, ty + 20, CARD_HOVER);
-				g.fill(px + 6, ty, px + 9, ty + 20, ACCENT);
-			} else if (hover) {
-				g.fill(px + 6, ty, px + SIDE_W - 6, ty + 20, CARD);
-			}
-			g.text(this.font, TABS[t], px + 16, ty + 6, active ? TEXT : MUTED, true);
-		}
+    @Override
+    protected void init() {
+        skins.clear();
+        names.clear();
+        try {
+            Path root = FabricLoader.getInstance().getGameDir().resolve("orbit");
+            Path dir = root.resolve("skins");
+            Files.createDirectories(dir);
+            namesPath = root.resolve(NAMES_FILE);
+            if (Files.exists(namesPath)) {
+                try (Reader r = Files.newBufferedReader(namesPath, StandardCharsets.UTF_8)) {
+                    names.load(r);
+                }
+            }
+            try (Stream<Path> s = Files.list(dir)) {
+                s.filter(p -> p.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".png"))
+                        .sorted()
+                        .forEach(p -> skins.add(new SkinEntry(p)));
+            }
+        } catch (IOException e) {
+            OrbitClient.LOGGER.error("Skin klasoru okunamadi", e);
+        }
+        if (selected >= skins.size()) selected = skins.isEmpty() ? -1 : skins.size() - 1;
+        if (selected < 0) editing = false;
+    }
 
-		if (tab != 0) {
-			g.text(this.font, "Yakinda", gridX, gridY + 4, MUTED, true);
-			return;
-		}
+    private void saveNames() {
+        if (namesPath == null) return;
+        try (Writer w = Files.newBufferedWriter(namesPath, StandardCharsets.UTF_8)) {
+            names.store(w, "Orbit skin isimleri");
+        } catch (IOException e) {
+            OrbitClient.LOGGER.error("Skin isimleri kaydedilemedi", e);
+        }
+    }
 
-		if (skins.isEmpty()) {
-			g.text(this.font, "orbit/skins klasorune PNG skin at", gridX, gridY + 4, MUTED, true);
-		}
+    private String customName(int i) {
+        return names.getProperty(skins.get(i).file);
+    }
 
-		int totalRows = (skins.size() + cols - 1) / cols;
-		scroll = Math.max(0, Math.min(scroll, Math.max(0, totalRows - rowsVisible)));
-		for (int i = 0; i < skins.size(); i++) {
-			int row = i / cols - scroll;
-			if (row < 0 || row >= rowsVisible) continue;
-			int cx = gridX + (i % cols) * (CARD_W + GAP);
-			int cy = gridY + row * (CARD_H + GAP);
-			boolean hover = inside(mouseX, mouseY, cx, cy, CARD_W, CARD_H);
-			g.fill(cx, cy, cx + CARD_W, cy + CARD_H, hover ? CARD_HOVER : CARD);
-			if (i == selected) outline(g, cx, cy, CARD_W, CARD_H, ACCENT);
+    private String displayName(int i) {
+        String n = customName(i);
+        return n == null || n.isBlank() ? UNNAMED : n;
+    }
 
-			String name = skinName(i);
-			int color = 0xFF000000 | (((name.hashCode() & 0x7F7F7F)) + 0x404040);
-			g.fill(cx + 6, cy + 8, cx + 30, cy + 32, color);
-			g.text(this.font, name.substring(0, 1).toUpperCase(), cx + 15, cy + 16, TEXT, true);
+    private void startEdit() {
+        if (selected < 0) return;
+        editing = true;
+        editError = null;
+        editBuf.setLength(0);
+        String n = customName(selected);
+        if (n != null) editBuf.append(n);
+    }
 
-			String label = name;
-			while (this.font.width(label) > CARD_W - 40 && label.length() > 1) {
-				label = label.substring(0, label.length() - 1);
-			}
-			g.text(this.font, label, cx + 35, cy + 16, TEXT, true);
-		}
+    private void commitEdit() {
+        String n = editBuf.toString().trim();
+        String file = skins.get(selected).file;
+        if (n.isEmpty() || n.equalsIgnoreCase(UNNAMED)) {
+            names.remove(file);
+        } else {
+            for (int i = 0; i < skins.size(); i++) {
+                if (i != selected && displayName(i).equalsIgnoreCase(n)) {
+                    editError = DUPLICATE;
+                    return;
+                }
+            }
+            names.setProperty(file, n);
+        }
+        saveNames();
+        editing = false;
+        editError = null;
+    }
 
-		int rx = px + pw - RIGHT_W - 8;
-		g.fill(rx, gridY, rx + RIGHT_W, py + ph - 8, CARD);
-		if (selected >= 0 && selected < skins.size()) {
-			String name = skinName(selected);
-			String label = name;
-			while (this.font.width(label) > RIGHT_W - 16 && label.length() > 1) {
-				label = label.substring(0, label.length() - 1);
-			}
-			g.text(this.font, label, rx + 8, gridY + 8, TEXT, true);
-			g.text(this.font, isSlim(selected) ? "Model: Slim" : "Model: Classic", rx + 8, gridY + 22, MUTED, true);
+    private void layout() {
+        pw = Math.min(width - 16, 470);
+        ph = Math.min(height - 16, 260);
+        px = (width - pw) / 2;
+        py = (height - ph) / 2;
 
-			int by = py + ph - 8 - 30;
-			boolean hover = inside(mouseX, mouseY, rx + 8, by, RIGHT_W - 16, 20);
-			g.fill(rx + 8, by, rx + RIGHT_W - 8, by + 20, hover ? 0xFF7AA2FF : ACCENT);
-			g.text(this.font, "Uygula", rx + 8 + (RIGHT_W - 16 - this.font.width("Uygula")) / 2, by + 6, TEXT, true);
-		} else {
-			g.text(this.font, "Bir skin sec", rx + 8, gridY + 8, MUTED, true);
-		}
-	}
+        gridX = px + SIDE_W + 8;
+        gridY = py + HEADER_H + 8;
+        gridW = pw - SIDE_W - RIGHT_W - 24;
+        cols = Math.max(1, (gridW + GAP) / (CARD_SIZE + GAP));
+        rowsVisible = Math.max(1, (ph - HEADER_H - 16 + GAP) / (CARD_SIZE + GAP));
 
-	@Override
-	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-		layout();
-		double mx = event.x();
-		double my = event.y();
+        rpX = px + pw - RIGHT_W - 8;
+        rpY = py + HEADER_H + 8;
+        rpH = ph - HEADER_H - 16;
 
-		if (inside(mx, my, px + pw - 20, py, 20, HEADER_H)) {
-			this.onClose();
-			return true;
-		}
-		for (int t = 0; t < TABS.length; t++) {
-			if (inside(mx, my, px + 6, py + HEADER_H + 8 + t * 24, SIDE_W - 12, 20)) {
-				tab = t;
-				return true;
-			}
-		}
-		if (tab != 0) return super.mouseClicked(event, doubleClick);
+        int totalRows = (skins.size() + cols - 1) / cols;
+        int maxScroll = Math.max(0, totalRows - rowsVisible);
+        scroll = Math.max(0, Math.min(maxScroll, scroll));
+    }
 
-		for (int i = 0; i < skins.size(); i++) {
-			int row = i / cols - scroll;
-			if (row < 0 || row >= rowsVisible) continue;
-			int cx = gridX + (i % cols) * (CARD_W + GAP);
-			int cy = gridY + row * (CARD_H + GAP);
-			if (inside(mx, my, cx, cy, CARD_W, CARD_H)) {
-				selected = i;
-				return true;
-			}
-		}
+    private static boolean inside(double mx, double my, int x, int y, int w, int h) {
+        return mx >= x && mx < x + w && my >= y && my < y + h;
+    }
 
-		int rx = px + pw - RIGHT_W - 8;
-		int by = py + ph - 8 - 30;
-		if (selected >= 0 && inside(mx, my, rx + 8, by, RIGHT_W - 16, 20)) {
-			if (this.minecraft != null && this.minecraft.player != null) {
-				this.minecraft.player.sendSystemMessage(Component.literal("Orbit: secilen skin " + skinName(selected)));
-			}
-			return true;
-		}
-		return super.mouseClicked(event, doubleClick);
-	}
+    private void outline(GuiGraphicsExtractor g, int x, int y, int w, int h, int color) {
+        g.fill(x, y, x + w, y + 1, color);
+        g.fill(x, y + h - 1, x + w, y + h, color);
+        g.fill(x, y, x + 1, y + h, color);
+        g.fill(x + w - 1, y, x + w, y + h, color);
+    }
 
-	@Override
-	public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-		scroll -= (int) Math.signum(scrollY);
-		return true;
-	}
+    private String fit(String s, int maxW) {
+        if (this.font.width(s) <= maxW) return s;
+        String cut = s;
+        while (cut.length() > 1 && this.font.width(cut + "...") > maxW) {
+            cut = cut.substring(0, cut.length() - 1);
+        }
+        return cut + "...";
+    }
 
-	@Override
-	public void onClose() {
-		this.minecraft.gui.setScreen(this.parent);
-	}
+    private void centered(GuiGraphicsExtractor g, String s, int cx, int y, int color) {
+        g.text(this.font, s, cx - this.font.width(s) / 2, y, color, true);
+    }
+
+    private void button(GuiGraphicsExtractor g, int x, int y, int w, int h, String label, boolean hover, int color,
+                        int hoverColor) {
+        g.fill(x, y, x + w, y + h, hover ? hoverColor : color);
+        centered(g, label, x + w / 2, y + (h - 8) / 2, TEXT);
+    }
+
+    private int btn1Y() { return rpY + rpH - 44; }
+    private int btn2Y() { return rpY + rpH - 24; }
+
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
+        super.extractRenderState(g, mx, my, delta);
+        layout();
+
+        g.fill(px, py, px + pw, py + ph, BG);
+        g.fill(px, py, px + pw, py + HEADER_H, HEADER);
+        g.fill(px, py + HEADER_H, px + pw, py + HEADER_H + 1, ACCENT);
+        g.text(this.font, "Orbit", px + 10, py + 7, ACCENT, true);
+        g.text(this.font, "Skin Yoneticisi", px + 48, py + 7, MUTED, true);
+        g.text(this.font, "X", px + pw - 14, py + 7, TEXT, true);
+
+        g.fill(px, py + HEADER_H + 1, px + SIDE_W, py + ph, SIDEBAR);
+        for (int i = 0; i < TABS.length; i++) {
+            int ty = py + HEADER_H + 8 + i * 24;
+            boolean active = i == tab;
+            boolean hover = inside(mx, my, px + 6, ty, SIDE_W - 12, 20);
+            if (active) {
+                g.fill(px + 6, ty, px + SIDE_W - 6, ty + 20, CARD_HOVER);
+                g.fill(px + 6, ty, px + 9, ty + 20, ACCENT);
+            } else if (hover) {
+                g.fill(px + 6, ty, px + SIDE_W - 6, ty + 20, CARD);
+            }
+            g.text(this.font, TABS[i], px + 16, ty + 6, active ? TEXT : MUTED, true);
+        }
+
+        if (tab != 0) {
+            g.text(this.font, "Yakinda", gridX, gridY + 4, MUTED, true);
+            return;
+        }
+
+        if (skins.isEmpty()) {
+            g.text(this.font, "orbit/skins klasorune PNG skin at", gridX, gridY + 4, MUTED, true);
+        }
+
+        drawGrid(g, mx, my);
+        drawRightPanel(g, mx, my);
+    }
+
+    private void drawGrid(GuiGraphicsExtractor g, int mx, int my) {
+        int first = scroll * cols;
+        int last = Math.min(skins.size(), first + cols * rowsVisible);
+        for (int i = first; i < last; i++) {
+            int c = (i - first) % cols;
+            int r = (i - first) / cols;
+            int x = gridX + c * (CARD_SIZE + GAP);
+            int y = gridY + r * (CARD_SIZE + GAP);
+            boolean hover = inside(mx, my, x, y, CARD_SIZE, CARD_SIZE);
+            boolean sel = i == selected;
+
+            g.fill(x, y, x + CARD_SIZE, y + CARD_SIZE, hover ? CARD_HOVER : CARD);
+
+            int vw = CARD_SIZE - 4;
+            int vh = CARD_SIZE - 16;
+            drawSkin(g, skins.get(i), x + 2, y + 2, vw, vh, 1.1, hover);
+
+            String name = fit(displayName(i), CARD_SIZE - 6);
+            boolean unnamed = customName(i) == null;
+            centered(g, name, x + CARD_SIZE / 2, y + CARD_SIZE - 11, unnamed && !sel ? MUTED : TEXT);
+
+            if (sel) outline(g, x, y, CARD_SIZE, CARD_SIZE, ACCENT);
+        }
+
+        int totalRows = (skins.size() + cols - 1) / cols;
+        if (totalRows > rowsVisible) {
+            int trackH = rowsVisible * (CARD_SIZE + GAP) - GAP;
+            int barH = Math.max(10, trackH * rowsVisible / totalRows);
+            int barY = gridY + (trackH - barH) * scroll / (totalRows - rowsVisible);
+            int bx = gridX + gridW + 4;
+            g.fill(bx, gridY, bx + 3, gridY + trackH, CARD);
+            g.fill(bx, barY, bx + 3, barY + barH, ACCENT);
+        }
+    }
+
+    private void drawSkin(GuiGraphicsExtractor g, SkinEntry s, int x, int y, int w, int h, double scale,
+                          boolean animate) {
+        SkinRenderer.Texture t = s.texture();
+        if (t == null) {
+            centered(g, "?", x + w / 2, y + h / 2 - 4, MUTED);
+            return;
+        }
+        int[] runs;
+        if (animate) {
+            double yaw = (System.currentTimeMillis() % 6000L) * 360.0 / 6000.0;
+            runs = SkinRenderer.runs(SkinRenderer.render(t, w, h, scale, yaw, 10), w, h);
+        } else {
+            if (s.cardRuns == null) {
+                s.cardRuns = SkinRenderer.runs(SkinRenderer.render(t, w, h, scale, -28, 10), w, h);
+            }
+            runs = s.cardRuns;
+        }
+        drawRuns(g, runs, x, y);
+    }
+
+    private static void drawRuns(GuiGraphicsExtractor g, int[] runs, int ox, int oy) {
+        for (int i = 0; i < runs.length; i += 4) {
+            g.fill(ox + runs[i], oy + runs[i + 2], ox + runs[i + 1], oy + runs[i + 2] + 1, runs[i + 3]);
+        }
+    }
+
+    private void drawRightPanel(GuiGraphicsExtractor g, int mx, int my) {
+        g.fill(rpX, rpY, rpX + RIGHT_W, rpY + rpH, CARD);
+
+        if (selected < 0 || selected >= skins.size()) {
+            g.text(this.font, "Bir skin sec", rpX + 6, rpY + 8, MUTED, true);
+            return;
+        }
+        SkinEntry s = skins.get(selected);
+        int innerW = RIGHT_W - 8;
+
+        if (editing) {
+            g.fill(rpX + 4, rpY + 4, rpX + 4 + innerW, rpY + 18, INPUT_BG);
+            outline(g, rpX + 4, rpY + 4, innerW, 14, editError != null ? ERROR : ACCENT);
+            String shown = editBuf.toString();
+            while (shown.length() > 1 && this.font.width(shown) > innerW - 10) {
+                shown = shown.substring(1);
+            }
+            boolean caret = (System.currentTimeMillis() / 500L) % 2 == 0;
+            g.text(this.font, shown + (caret ? "_" : ""), rpX + 7, rpY + 7, TEXT, true);
+            if (editError != null) {
+                g.text(this.font, DUPLICATE_L1, rpX + 4, rpY + 21, ERROR, true);
+                g.text(this.font, DUPLICATE_L2, rpX + 4, rpY + 30, ERROR, true);
+            } else {
+                g.text(this.font, "Enter: kaydet", rpX + 4, rpY + 21, MUTED, true);
+            }
+        } else {
+            boolean hover = inside(mx, my, rpX + 4, rpY + 4, innerW, 12);
+            String name = fit(displayName(selected), innerW);
+            g.text(this.font, name, rpX + 4, rpY + 6, hover ? ACCENT : TEXT, true);
+            if (hover) {
+                int nw = this.font.width(name);
+                g.fill(rpX + 4, rpY + 15, rpX + 4 + nw, rpY + 16, ACCENT);
+            }
+            g.text(this.font, s.slim ? "Model: Slim" : "Model: Classic", rpX + 4, rpY + 19, MUTED, true);
+        }
+
+        int pvX = rpX + 4;
+        int pvY = rpY + (editing && editError != null ? 42 : 32);
+        int pvW = innerW;
+        int pvH = Math.max(20, btn1Y() - 4 - pvY);
+        g.fill(pvX, pvY, pvX + pvW, pvY + pvH, SIDEBAR);
+        SkinRenderer.Texture t = s.texture();
+        if (t != null) {
+            double scale = Math.min(pvW / 22.0, pvH / 36.0);
+            double yaw = (System.currentTimeMillis() % 8000L) * 360.0 / 8000.0;
+            int[] runs = SkinRenderer.runs(SkinRenderer.render(t, pvW, pvH, scale, yaw, 10), pvW, pvH);
+            drawRuns(g, runs, pvX, pvY);
+        } else {
+            centered(g, "Skin okunamadi", pvX + pvW / 2, pvY + pvH / 2 - 4, MUTED);
+        }
+
+        int bw = RIGHT_W - 12;
+        if (editing) {
+            int half = (bw - 4) / 2;
+            button(g, rpX + 6, btn1Y(), half, 16, "Kaydet",
+                    inside(mx, my, rpX + 6, btn1Y(), half, 16), ACCENT, ACCENT_HOVER);
+            button(g, rpX + 6 + half + 4, btn1Y(), half, 16, "Iptal",
+                    inside(mx, my, rpX + 6 + half + 4, btn1Y(), half, 16), HEADER, CARD_HOVER);
+        } else {
+            button(g, rpX + 6, btn1Y(), bw, 16, "Yeniden Adlandir",
+                    inside(mx, my, rpX + 6, btn1Y(), bw, 16), HEADER, CARD_HOVER);
+        }
+        button(g, rpX + 6, btn2Y(), bw, 16, "Uygula",
+                inside(mx, my, rpX + 6, btn2Y(), bw, 16), ACCENT, ACCENT_HOVER);
+    }
+
+    @Override
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        layout();
+        double mx = event.x();
+        double my = event.y();
+
+        if (inside(mx, my, px + pw - 22, py, 22, HEADER_H)) {
+            onClose();
+            return true;
+        }
+
+        for (int i = 0; i < TABS.length; i++) {
+            if (inside(mx, my, px + 6, py + HEADER_H + 8 + i * 24, SIDE_W - 12, 20)) {
+                tab = i;
+                editing = false;
+                return true;
+            }
+        }
+        if (tab != 0) return super.mouseClicked(event, doubleClick);
+
+        int first = scroll * cols;
+        int last = Math.min(skins.size(), first + cols * rowsVisible);
+        for (int i = first; i < last; i++) {
+            int c = (i - first) % cols;
+            int r = (i - first) / cols;
+            int x = gridX + c * (CARD_SIZE + GAP);
+            int y = gridY + r * (CARD_SIZE + GAP);
+            if (inside(mx, my, x, y, CARD_SIZE, CARD_SIZE)) {
+                if (selected != i) editing = false;
+                selected = i;
+                return true;
+            }
+        }
+
+        if (selected >= 0 && selected < skins.size()) {
+            int innerW = RIGHT_W - 8;
+            int bw = RIGHT_W - 12;
+
+            if (editing) {
+                int half = (bw - 4) / 2;
+                if (inside(mx, my, rpX + 6, btn1Y(), half, 16)) {
+                    commitEdit();
+                    return true;
+                }
+                if (inside(mx, my, rpX + 6 + half + 4, btn1Y(), half, 16)) {
+                    editing = false;
+                    editError = null;
+                    return true;
+                }
+            } else {
+                if (inside(mx, my, rpX + 4, rpY + 4, innerW, 12)
+                        || inside(mx, my, rpX + 6, btn1Y(), bw, 16)) {
+                    startEdit();
+                    return true;
+                }
+            }
+
+            if (inside(mx, my, rpX + 6, btn2Y(), bw, 16)) {
+                if (this.minecraft != null && this.minecraft.player != null) {
+                    this.minecraft.player.sendSystemMessage(
+                            Component.literal("Orbit: secilen skin " + displayName(selected)));
+                }
+                return true;
+            }
+        }
+        return super.mouseClicked(event, doubleClick);
+    }
+
+    @Override
+    public boolean keyPressed(KeyEvent event) {
+        if (editing) {
+            int key = event.key();
+            if (key == 256) {
+                editing = false;
+                editError = null;
+            } else if (key == 257 || key == 335) {
+                commitEdit();
+            } else if (key == 259) {
+                if (editBuf.length() > 0) {
+                    editBuf.deleteCharAt(editBuf.length() - 1);
+                    editError = null;
+                }
+            }
+            return true;
+        }
+        return super.keyPressed(event);
+    }
+
+    @Override
+    public boolean charTyped(CharacterEvent event) {
+        if (editing) {
+            int cp = event.codepoint();
+            if (cp >= 32 && cp != 127 && editBuf.codePointCount(0, editBuf.length()) < MAX_NAME) {
+                editBuf.appendCodePoint(cp);
+                editError = null;
+            }
+            return true;
+        }
+        return super.charTyped(event);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        scroll -= (int) Math.signum(scrollY);
+        layout();
+        return true;
+    }
+
+    @Override
+    public void onClose() {
+        this.minecraft.gui.setScreen(this.parent);
+    }
 			}
