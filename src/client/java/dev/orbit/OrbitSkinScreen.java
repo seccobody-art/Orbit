@@ -47,6 +47,7 @@ public class OrbitSkinScreen extends Screen {
     private static final String[] TABS = {"Skinler", "Emote", "Sosyal"};
 
     private static final String NAMES_FILE = "names.properties";
+    private static final String MODEL_PREFIX = "model:";
 
     private final Screen parent;
     private final List<SkinEntry> skins = new ArrayList<>();
@@ -61,6 +62,12 @@ public class OrbitSkinScreen extends Screen {
     private final StringBuilder editBuf = new StringBuilder();
     private String editError = null;
 
+    // Telefon klavyesi bazen sadece tus olayi gonderir, bu yuzden yedek yazma yolu
+    private int pendingKey = -1;
+    private boolean pendingShift = false;
+    private long pendingAt = 0L;
+    private long lastCharAt = 0L;
+
     private int px, py, pw, ph;
     private int gridX, gridY, gridW, cols, rowsVisible;
     private int rpX, rpY, rpH;
@@ -68,7 +75,7 @@ public class OrbitSkinScreen extends Screen {
     private static final class SkinEntry {
         final Path path;
         final String file;
-        final boolean slim;
+        boolean slim;
         boolean loaded;
         SkinRenderer.Texture tex;
         int[] cardRuns;
@@ -85,6 +92,12 @@ public class OrbitSkinScreen extends Screen {
                 tex = SkinRenderer.load(path, slim);
             }
             return tex;
+        }
+
+        void reload() {
+            loaded = false;
+            tex = null;
+            cardRuns = null;
         }
     }
 
@@ -110,7 +123,12 @@ public class OrbitSkinScreen extends Screen {
             try (Stream<Path> s = Files.list(dir)) {
                 s.filter(p -> p.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".png"))
                         .sorted()
-                        .forEach(p -> skins.add(new SkinEntry(p)));
+                        .forEach(p -> {
+                            SkinEntry e = new SkinEntry(p);
+                            String m = names.getProperty(MODEL_PREFIX + e.file);
+                            if (m != null) e.slim = m.equals("slim");
+                            skins.add(e);
+                        });
             }
         } catch (IOException e) {
             OrbitClient.LOGGER.error("Skin klasoru okunamadi", e);
@@ -137,10 +155,20 @@ public class OrbitSkinScreen extends Screen {
         return n == null || n.isBlank() ? UNNAMED : n;
     }
 
+    private void toggleModel() {
+        if (selected < 0 || selected >= skins.size()) return;
+        SkinEntry s = skins.get(selected);
+        s.slim = !s.slim;
+        s.reload();
+        names.setProperty(MODEL_PREFIX + s.file, s.slim ? "slim" : "classic");
+        saveNames();
+    }
+
     private void startEdit() {
         if (selected < 0) return;
         editing = true;
         editError = null;
+        pendingKey = -1;
         editBuf.setLength(0);
         String n = customName(selected);
         if (n != null) editBuf.append(n);
@@ -163,6 +191,32 @@ public class OrbitSkinScreen extends Screen {
         saveNames();
         editing = false;
         editError = null;
+        pendingKey = -1;
+    }
+
+    private void insertCp(int cp) {
+        if (cp >= 32 && cp != 127 && editBuf.codePointCount(0, editBuf.length()) < MAX_NAME) {
+            editBuf.appendCodePoint(cp);
+            editError = null;
+        }
+    }
+
+    private static boolean isPrintableKey(int key) {
+        return key == 32 || (key >= 48 && key <= 57) || (key >= 65 && key <= 90);
+    }
+
+    private void flushPendingKey() {
+        if (pendingKey < 0) return;
+        int key = pendingKey;
+        pendingKey = -1;
+        if (lastCharAt >= pendingAt) return;
+        int cp;
+        if (key >= 65 && key <= 90) {
+            cp = pendingShift ? key : key + 32;
+        } else {
+            cp = key;
+        }
+        insertCp(cp);
     }
 
     private void layout() {
@@ -216,6 +270,7 @@ public class OrbitSkinScreen extends Screen {
         centered(g, label, x + w / 2, y + (h - 8) / 2, TEXT);
     }
 
+    private int btn0Y() { return rpY + rpH - 64; }
     private int btn1Y() { return rpY + rpH - 44; }
     private int btn2Y() { return rpY + rpH - 24; }
 
@@ -223,6 +278,10 @@ public class OrbitSkinScreen extends Screen {
     public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
         super.extractRenderState(g, mx, my, delta);
         layout();
+
+        if (editing && pendingKey >= 0 && System.currentTimeMillis() - pendingAt > 80L) {
+            flushPendingKey();
+        }
 
         g.fill(px, py, px + pw, py + ph, BG);
         g.fill(px, py, px + pw, py + HEADER_H, HEADER);
@@ -352,13 +411,12 @@ public class OrbitSkinScreen extends Screen {
                 int nw = this.font.width(name);
                 g.fill(rpX + 4, rpY + 15, rpX + 4 + nw, rpY + 16, ACCENT);
             }
-            g.text(this.font, s.slim ? "Model: Slim" : "Model: Classic", rpX + 4, rpY + 19, MUTED, true);
         }
 
         int pvX = rpX + 4;
         int pvY = rpY + (editing && editError != null ? 42 : 32);
         int pvW = innerW;
-        int pvH = Math.max(20, btn1Y() - 4 - pvY);
+        int pvH = Math.max(20, btn0Y() - 4 - pvY);
         g.fill(pvX, pvY, pvX + pvW, pvY + pvH, SIDEBAR);
         SkinRenderer.Texture t = s.texture();
         if (t != null) {
@@ -371,6 +429,8 @@ public class OrbitSkinScreen extends Screen {
         }
 
         int bw = RIGHT_W - 12;
+        button(g, rpX + 6, btn0Y(), bw, 16, s.slim ? "Model: Slim" : "Model: Classic",
+                inside(mx, my, rpX + 6, btn0Y(), bw, 16), HEADER, CARD_HOVER);
         if (editing) {
             int half = (bw - 4) / 2;
             button(g, rpX + 6, btn1Y(), half, 16, "Kaydet",
@@ -423,15 +483,22 @@ public class OrbitSkinScreen extends Screen {
             int innerW = RIGHT_W - 8;
             int bw = RIGHT_W - 12;
 
+            if (inside(mx, my, rpX + 6, btn0Y(), bw, 16)) {
+                toggleModel();
+                return true;
+            }
+
             if (editing) {
                 int half = (bw - 4) / 2;
                 if (inside(mx, my, rpX + 6, btn1Y(), half, 16)) {
+                    flushPendingKey();
                     commitEdit();
                     return true;
                 }
                 if (inside(mx, my, rpX + 6 + half + 4, btn1Y(), half, 16)) {
                     editing = false;
                     editError = null;
+                    pendingKey = -1;
                     return true;
                 }
             } else {
@@ -464,13 +531,21 @@ public class OrbitSkinScreen extends Screen {
             if (key == 256) {
                 editing = false;
                 editError = null;
+                pendingKey = -1;
             } else if (key == 257 || key == 335) {
+                flushPendingKey();
                 commitEdit();
             } else if (key == 259) {
+                flushPendingKey();
                 if (editBuf.length() > 0) {
                     editBuf.deleteCharAt(editBuf.length() - 1);
                     editError = null;
                 }
+            } else if (isPrintableKey(key)) {
+                flushPendingKey();
+                pendingKey = key;
+                pendingShift = (event.modifiers() & 1) != 0;
+                pendingAt = System.currentTimeMillis();
             }
             return true;
         }
@@ -480,11 +555,9 @@ public class OrbitSkinScreen extends Screen {
     @Override
     public boolean charTyped(CharacterEvent event) {
         if (editing) {
-            int cp = event.codepoint();
-            if (cp >= 32 && cp != 127 && editBuf.codePointCount(0, editBuf.length()) < MAX_NAME) {
-                editBuf.appendCodePoint(cp);
-                editError = null;
-            }
+            lastCharAt = System.currentTimeMillis();
+            pendingKey = -1;
+            insertCp(event.codepoint());
             return true;
         }
         return super.charTyped(event);
@@ -501,4 +574,4 @@ public class OrbitSkinScreen extends Screen {
     public void onClose() {
         this.minecraft.gui.setScreen(this.parent);
     }
-	}
+								}
