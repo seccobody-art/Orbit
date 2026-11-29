@@ -443,9 +443,13 @@ public class OrbitSkinScreen extends Screen {
             }
 
             if (inside(mx, my, rpX + 6, btn2Y(), bw, 16)) {
+                SkinEntry sk = skins.get(selected);
+                boolean ok = OrbitSkinManager.apply(sk.path, sk.slim);
                 if (this.minecraft != null && this.minecraft.player != null) {
                     this.minecraft.player.sendSystemMessage(
-                            Component.literal("Orbit: secilen skin " + displayName(selected)));
+                            Component.literal(ok
+                                    ? "Orbit: skin uygulandi"
+                                    : "Orbit: skin yuklenemedi (64x64 PNG olmali)"));
                 }
                 return true;
             }
@@ -497,4 +501,4 @@ public class OrbitSkinScreen extends Screen {
     public void onClose() {
         this.minecraft.gui.setScreen(this.parent);
     }
-			}
+	}
