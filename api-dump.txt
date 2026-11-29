@@ -1,0 +1,471 @@
+JAR: /home/runner/.gradle/caches/fabric-loom/26.3/minecraft-client-only.jar
+== Skin ile ilgili sinif adlari ==
+net/minecraft/client/renderer/state/gui/pip/GuiSkinRenderState.class
+net/minecraft/client/gui/render/pip/GuiSkinRenderer.class
+net/minecraft/client/renderer/PlayerSkinRenderCache.class
+net/minecraft/client/multiplayer/chat/report/SkinReport.class
+net/minecraft/client/model/player/PlayerModel.class
+net/minecraft/client/renderer/texture/SkinTextureDownloader.class
+net/minecraft/client/gui/screens/options/SkinCustomizationScreen.class
+net/minecraft/client/resources/DefaultPlayerSkin.class
+net/minecraft/client/gui/components/PlayerSkinWidget.class
+net/minecraft/client/gui/screens/reporting/SkinReportScreen.class
+net/minecraft/client/resources/SkinManager.class
+== Sinif ozetleri ==
+Compiled from "PlayerInfo.java"
+public class net.minecraft.client.multiplayer.PlayerInfo {
+  private final com.mojang.authlib.GameProfile profile;
+  private java.util.function.Supplier<net.minecraft.world.entity.player.PlayerSkin> skinLookup;
+  private net.minecraft.world.level.GameType gameMode;
+  private int latency;
+  private net.minecraft.network.chat.Component tabListDisplayName;
+  private boolean showHat;
+  private net.minecraft.network.chat.RemoteChatSession chatSession;
+  private net.minecraft.network.chat.SignedMessageValidator messageValidator;
+  private int tabListOrder;
+  public net.minecraft.client.multiplayer.PlayerInfo(com.mojang.authlib.GameProfile, boolean);
+  private static java.util.function.Supplier<net.minecraft.world.entity.player.PlayerSkin> createSkinLookup(com.mojang.authlib.GameProfile);
+  public com.mojang.authlib.GameProfile getProfile();
+  public net.minecraft.network.chat.RemoteChatSession getChatSession();
+  public net.minecraft.network.chat.SignedMessageValidator getMessageValidator();
+  public boolean hasVerifiableChat();
+  protected void setChatSession(net.minecraft.network.chat.RemoteChatSession);
+  protected void clearChatSession(boolean);
+  private static net.minecraft.network.chat.SignedMessageValidator fallbackMessageValidator(boolean);
+  public net.minecraft.world.level.GameType getGameMode();
+  protected void setGameMode(net.minecraft.world.level.GameType);
+  public int getLatency();
+  protected void setLatency(int);
+  public net.minecraft.world.entity.player.PlayerSkin getSkin();
+  public net.minecraft.world.scores.PlayerTeam getTeam();
+  public void setTabListDisplayName(net.minecraft.network.chat.Component);
+  public net.minecraft.network.chat.Component getTabListDisplayName();
+  public void setShowHat(boolean);
+  public boolean showHat();
+  public void setTabListOrder(int);
+  public int getTabListOrder();
+}
+Compiled from "SkinManager.java"
+class net.minecraft.client.resources.SkinManager$2 {
+  static final int[] $SwitchMap$com$mojang$authlib$minecraft$MinecraftProfileTexture$Type;
+  static {};
+}
+Compiled from "SkinManager.java"
+class net.minecraft.client.resources.SkinManager$1 extends com.google.common.cache.CacheLoader<net.minecraft.client.resources.SkinManager$CacheKey, java.util.concurrent.CompletableFuture<java.util.Optional<net.minecraft.world.entity.player.PlayerSkin>>> {
+  final net.minecraft.server.Services val$services;
+  final java.util.concurrent.Executor val$mainThreadExecutor;
+  final net.minecraft.client.resources.SkinManager this$0;
+  net.minecraft.client.resources.SkinManager$1(net.minecraft.client.resources.SkinManager, net.minecraft.server.Services, java.util.concurrent.Executor);
+  public java.util.concurrent.CompletableFuture<java.util.Optional<net.minecraft.world.entity.player.PlayerSkin>> load(net.minecraft.client.resources.SkinManager$CacheKey);
+  public java.lang.Object load(java.lang.Object) throws java.lang.Exception;
+  private static java.util.Optional lambda$load$2(net.minecraft.client.resources.SkinManager$CacheKey, net.minecraft.world.entity.player.PlayerSkin, java.lang.Throwable);
+  private java.util.concurrent.CompletionStage lambda$load$1(net.minecraft.client.resources.SkinManager$CacheKey, com.mojang.authlib.minecraft.MinecraftProfileTextures);
+  private static com.mojang.authlib.minecraft.MinecraftProfileTextures lambda$load$0(net.minecraft.client.resources.SkinManager$CacheKey, net.minecraft.server.Services);
+}
+Compiled from "TextureManager.java"
+public class net.minecraft.client.renderer.texture.TextureManager implements net.minecraft.server.packs.resources.PreparableReloadListener,java.lang.AutoCloseable {
+  private static final org.slf4j.Logger LOGGER;
+  private final java.util.Map<net.minecraft.resources.Identifier, net.minecraft.client.renderer.texture.AbstractTexture> byPath;
+  private final java.util.Set<net.minecraft.client.renderer.texture.TickableTexture> tickableTextures;
+  private final net.minecraft.server.packs.resources.ResourceManager resourceManager;
+  public net.minecraft.client.renderer.texture.TextureManager(net.minecraft.server.packs.resources.ResourceManager);
+  public void registerAndLoad(net.minecraft.resources.Identifier, net.minecraft.client.renderer.texture.ReloadableTexture);
+  private net.minecraft.client.renderer.texture.TextureContents loadContentsSafe(net.minecraft.resources.Identifier, net.minecraft.client.renderer.texture.ReloadableTexture);
+  public void registerForNextReload(net.minecraft.resources.Identifier);
+  public void register(net.minecraft.resources.Identifier, net.minecraft.client.renderer.texture.AbstractTexture);
+  private void safeClose(net.minecraft.resources.Identifier, net.minecraft.client.renderer.texture.AbstractTexture);
+  public net.minecraft.client.renderer.texture.AbstractTexture getTexture(net.minecraft.resources.Identifier);
+  public void tick();
+  public void release(net.minecraft.resources.Identifier);
+  public void close();
+  public java.util.concurrent.CompletableFuture<java.lang.Void> reload(net.minecraft.server.packs.resources.PreparableReloadListener$SharedState, java.util.concurrent.Executor, net.minecraft.server.packs.resources.PreparableReloadListener$PreparationBarrier, java.util.concurrent.Executor);
+  public void dumpAllSheets(java.nio.file.Path);
+  private static net.minecraft.client.renderer.texture.TextureContents loadContents(net.minecraft.server.packs.resources.ResourceManager, net.minecraft.client.renderer.texture.ReloadableTexture) throws java.io.IOException;
+  private static net.minecraft.client.renderer.texture.TextureManager$PendingReload scheduleLoad(net.minecraft.server.packs.resources.ResourceManager, net.minecraft.client.renderer.texture.ReloadableTexture, java.util.concurrent.Executor);
+  private static net.minecraft.client.renderer.texture.TextureContents lambda$scheduleLoad$0(net.minecraft.server.packs.resources.ResourceManager, net.minecraft.client.renderer.texture.ReloadableTexture);
+  private static void lambda$dumpAllSheets$0(java.nio.file.Path, net.minecraft.resources.Identifier, net.minecraft.client.renderer.texture.AbstractTexture);
+  private static void lambda$reload$2(java.util.List, java.lang.Void);
+  private static java.util.concurrent.CompletableFuture[] lambda$reload$1(int);
+  private static void lambda$reload$0(java.util.List, net.minecraft.server.packs.resources.ResourceManager, java.util.concurrent.Executor, net.minecraft.resources.Identifier, net.minecraft.client.renderer.texture.AbstractTexture);
+  private static java.lang.String lambda$new$0();
+  static {};
+}
+Compiled from "AbstractTexture.java"
+public abstract class net.minecraft.client.renderer.texture.AbstractTexture implements java.lang.AutoCloseable {
+  protected com.mojang.renderpearl.api.textures.GpuTexture texture;
+  protected com.mojang.renderpearl.api.textures.GpuTextureView textureView;
+  protected com.mojang.renderpearl.api.textures.GpuSampler sampler;
+  public net.minecraft.client.renderer.texture.AbstractTexture();
+  public void close();
+  protected void releaseTextures();
+  public com.mojang.renderpearl.api.textures.GpuTexture getTexture();
+  public com.mojang.renderpearl.api.textures.GpuTextureView getTextureView();
+  public com.mojang.renderpearl.api.textures.GpuSampler getSampler();
+}
+Compiled from "SkinManager.java"
+class net.minecraft.client.resources.SkinManager$TextureCache {
+  private final java.nio.file.Path root;
+  private final com.mojang.authlib.minecraft.MinecraftProfileTexture$Type type;
+  private final java.util.Map<java.lang.String, java.util.concurrent.CompletableFuture<net.minecraft.core.ClientAsset$Texture>> textures;
+  final net.minecraft.client.resources.SkinManager this$0;
+  private net.minecraft.client.resources.SkinManager$TextureCache(net.minecraft.client.resources.SkinManager, java.nio.file.Path, com.mojang.authlib.minecraft.MinecraftProfileTexture$Type);
+  public java.util.concurrent.CompletableFuture<net.minecraft.core.ClientAsset$Texture> getOrLoad(com.mojang.authlib.minecraft.MinecraftProfileTexture);
+  private java.util.concurrent.CompletableFuture<net.minecraft.core.ClientAsset$Texture> registerTexture(com.mojang.authlib.minecraft.MinecraftProfileTexture);
+  private net.minecraft.resources.Identifier getTextureLocation(java.lang.String);
+}
+Compiled from "NativeImage.java"
+public final class com.mojang.blaze3d.platform.NativeImage implements java.lang.AutoCloseable {
+  private static final org.slf4j.Logger LOGGER;
+  private static final com.mojang.jtracy.MemoryPool MEMORY_POOL;
+  private static final java.util.Set<java.nio.file.StandardOpenOption> OPEN_OPTIONS;
+  private final com.mojang.blaze3d.platform.NativeImage$Format format;
+  private final int width;
+  private final int height;
+  private final boolean useStbFree;
+  private long pixels;
+  private final long size;
+  public com.mojang.blaze3d.platform.NativeImage(int, int, boolean);
+  public com.mojang.blaze3d.platform.NativeImage(com.mojang.blaze3d.platform.NativeImage$Format, int, int, boolean);
+  public com.mojang.blaze3d.platform.NativeImage(com.mojang.blaze3d.platform.NativeImage$Format, int, int, boolean, long);
+  public java.lang.String toString();
+  private boolean isOutsideBounds(int, int);
+  public static com.mojang.blaze3d.platform.NativeImage read(java.io.InputStream) throws java.io.IOException;
+  public static com.mojang.blaze3d.platform.NativeImage read(byte[]) throws java.io.IOException;
+  private static com.mojang.blaze3d.platform.NativeImage putAndRead(java.nio.ByteBuffer, byte[]) throws java.io.IOException;
+  public static com.mojang.blaze3d.platform.NativeImage read(java.nio.ByteBuffer) throws java.io.IOException;
+  private void checkAllocated();
+  public void close();
+  public boolean isClosed();
+  public int getWidth();
+  public int getHeight();
+  public com.mojang.blaze3d.platform.NativeImage$Format format();
+  private int getPixelABGR(int, int);
+  public int getPixel(int, int);
+  public void setPixelABGR(int, int, int);
+  public void setPixel(int, int, int);
+  public com.mojang.blaze3d.platform.NativeImage mappedCopy(java.util.function.IntUnaryOperator);
+  public int[] getPixelsABGR();
+  public int[] getPixels();
+  public byte getLuminanceOrAlpha(int, int);
+  public int[] makePixelArray();
+  public void writeToFile(java.io.File) throws java.io.IOException;
+  public boolean copyFromFont(org.lwjgl.util.freetype.FT_Face, int);
+  public void writeToFile(java.nio.file.Path) throws java.io.IOException;
+  private boolean writeToChannel(java.nio.channels.WritableByteChannel) throws java.io.IOException;
+  public void copyFrom(com.mojang.blaze3d.platform.NativeImage);
+  public void fillRect(int, int, int, int, int);
+  public void copyRect(int, int, int, int, int, int, boolean, boolean);
+  public void copyRect(com.mojang.blaze3d.platform.NativeImage, int, int, int, int, int, int, boolean, boolean);
+  public void resizeSubRectTo(int, int, int, int, com.mojang.blaze3d.platform.NativeImage);
+  public void untrack();
+  public long getPointer();
+  public java.nio.ByteBuffer getPixelBytes();
+  public com.mojang.blaze3d.platform.Transparency computeTransparency(int, int, int, int);
+  public com.mojang.blaze3d.platform.Transparency computeTransparency();
+  static {};
+}
+Compiled from "DynamicTexture.java"
+public class net.minecraft.client.renderer.texture.DynamicTexture extends net.minecraft.client.renderer.texture.AbstractTexture implements net.minecraft.client.renderer.texture.Dumpable {
+  private static final org.slf4j.Logger LOGGER;
+  private com.mojang.blaze3d.platform.NativeImage pixels;
+  public net.minecraft.client.renderer.texture.DynamicTexture(java.util.function.Supplier<java.lang.String>, com.mojang.blaze3d.platform.NativeImage);
+  public net.minecraft.client.renderer.texture.DynamicTexture(java.lang.String, int, int, boolean);
+  public net.minecraft.client.renderer.texture.DynamicTexture(java.util.function.Supplier<java.lang.String>, int, int, boolean);
+  private void createTexture(java.util.function.Supplier<java.lang.String>);
+  private void createTexture(java.lang.String);
+  public void upload();
+  public com.mojang.blaze3d.platform.NativeImage getPixels();
+  public void setPixels(com.mojang.blaze3d.platform.NativeImage);
+  public void close();
+  public void dumpContents(net.minecraft.resources.Identifier, java.nio.file.Path) throws java.io.IOException;
+  static {};
+}
+Compiled from "AbstractClientPlayer.java"
+public abstract class net.minecraft.client.player.AbstractClientPlayer extends net.minecraft.world.entity.player.Player implements net.minecraft.client.entity.ClientAvatarEntity {
+  private net.minecraft.client.multiplayer.PlayerInfo playerInfo;
+  private final boolean showExtraEars;
+  private final net.minecraft.client.entity.ClientAvatarState clientAvatarState;
+  public net.minecraft.client.player.AbstractClientPlayer(net.minecraft.client.multiplayer.ClientLevel, com.mojang.authlib.GameProfile);
+  public net.minecraft.world.level.GameType gameMode();
+  protected net.minecraft.client.multiplayer.PlayerInfo getPlayerInfo();
+  public void tick();
+  protected void addWalkedDistance(float);
+  public net.minecraft.client.entity.ClientAvatarState avatarState();
+  public net.minecraft.world.entity.player.PlayerSkin getSkin();
+  public net.minecraft.world.entity.animal.parrot.Parrot$Variant getParrotVariantOnShoulder(boolean);
+  public void rideTick();
+  public void aiStep();
+  protected void updateBob();
+  public float getFieldOfViewModifier(boolean, float);
+  public boolean showExtraEars();
+}
+Compiled from "SkinManager.java"
+final class net.minecraft.client.resources.SkinManager$CacheKey extends java.lang.Record {
+  private final java.util.UUID profileId;
+  private final com.mojang.authlib.properties.Property packedTextures;
+  private net.minecraft.client.resources.SkinManager$CacheKey(java.util.UUID, com.mojang.authlib.properties.Property);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.util.UUID profileId();
+  public com.mojang.authlib.properties.Property packedTextures();
+}
+Compiled from "SkinManager.java"
+public class net.minecraft.client.resources.SkinManager {
+  private static final org.slf4j.Logger LOGGER;
+  private final net.minecraft.server.Services services;
+  private final net.minecraft.client.renderer.texture.SkinTextureDownloader skinTextureDownloader;
+  private final com.google.common.cache.LoadingCache<net.minecraft.client.resources.SkinManager$CacheKey, java.util.concurrent.CompletableFuture<java.util.Optional<net.minecraft.world.entity.player.PlayerSkin>>> skinCache;
+  private final net.minecraft.client.resources.SkinManager$TextureCache skinTextures;
+  private final net.minecraft.client.resources.SkinManager$TextureCache capeTextures;
+  private final net.minecraft.client.resources.SkinManager$TextureCache elytraTextures;
+  public net.minecraft.client.resources.SkinManager(java.nio.file.Path, net.minecraft.server.Services, net.minecraft.client.renderer.texture.SkinTextureDownloader, java.util.concurrent.Executor);
+  public java.util.function.Supplier<net.minecraft.world.entity.player.PlayerSkin> createLookup(com.mojang.authlib.GameProfile, boolean);
+  public java.util.concurrent.CompletableFuture<java.util.Optional<net.minecraft.world.entity.player.PlayerSkin>> get(com.mojang.authlib.GameProfile);
+  private java.util.concurrent.CompletableFuture<net.minecraft.world.entity.player.PlayerSkin> registerTextures(java.util.UUID, com.mojang.authlib.minecraft.MinecraftProfileTextures);
+  private static net.minecraft.world.entity.player.PlayerSkin lambda$registerTextures$0(java.util.concurrent.CompletableFuture, java.util.concurrent.CompletableFuture, java.util.concurrent.CompletableFuture, net.minecraft.world.entity.player.PlayerModelType, com.mojang.authlib.minecraft.MinecraftProfileTextures, java.lang.Void);
+  private static net.minecraft.world.entity.player.PlayerSkin lambda$createLookup$3(java.util.concurrent.CompletableFuture, boolean, net.minecraft.world.entity.player.PlayerSkin);
+  private static boolean lambda$createLookup$4(boolean, net.minecraft.world.entity.player.PlayerSkin);
+  private static net.minecraft.world.entity.player.PlayerSkin lambda$createLookup$2(net.minecraft.world.entity.player.PlayerSkin);
+  private static boolean lambda$createLookup$1(boolean, net.minecraft.world.entity.player.PlayerSkin);
+  private static net.minecraft.world.entity.player.PlayerSkin lambda$createLookup$0(net.minecraft.world.entity.player.PlayerSkin);
+  static {};
+}
+== AbstractClientPlayer bytecode ==
+Compiled from "AbstractClientPlayer.java"
+public abstract class net.minecraft.client.player.AbstractClientPlayer extends net.minecraft.world.entity.player.Player implements net.minecraft.client.entity.ClientAvatarEntity {
+  private net.minecraft.client.multiplayer.PlayerInfo playerInfo;
+
+  private final boolean showExtraEars;
+
+  private final net.minecraft.client.entity.ClientAvatarState clientAvatarState;
+
+  public net.minecraft.client.player.AbstractClientPlayer(net.minecraft.client.multiplayer.ClientLevel, com.mojang.authlib.GameProfile);
+    Code:
+         0: aload_0
+         1: aload_1
+         2: aload_2
+         3: invokespecial #1                  // Method net/minecraft/world/entity/player/Player."<init>":(Lnet/minecraft/world/level/Level;Lcom/mojang/authlib/GameProfile;)V
+         6: aload_0
+         7: new           #7                  // class net/minecraft/client/entity/ClientAvatarState
+        10: dup
+        11: invokespecial #9                  // Method net/minecraft/client/entity/ClientAvatarState."<init>":()V
+        14: putfield      #12                 // Field clientAvatarState:Lnet/minecraft/client/entity/ClientAvatarState;
+        17: aload_0
+        18: ldc           #18                 // String deadmau5
+        20: aload_0
+        21: invokevirtual #20                 // Method getGameProfile:()Lcom/mojang/authlib/GameProfile;
+        24: invokevirtual #24                 // Method com/mojang/authlib/GameProfile.name:()Ljava/lang/String;
+        27: invokevirtual #30                 // Method java/lang/String.equals:(Ljava/lang/Object;)Z
+        30: putfield      #36                 // Field showExtraEars:Z
+        33: return
+
+  public net.minecraft.world.level.GameType gameMode();
+    Code:
+         0: aload_0
+         1: invokevirtual #40                 // Method getPlayerInfo:()Lnet/minecraft/client/multiplayer/PlayerInfo;
+         4: astore_1
+         5: aload_1
+         6: ifnull        16
+         9: aload_1
+        10: invokevirtual #44                 // Method net/minecraft/client/multiplayer/PlayerInfo.getGameMode:()Lnet/minecraft/world/level/GameType;
+        13: goto          17
+        16: aconst_null
+        17: areturn
+
+  protected net.minecraft.client.multiplayer.PlayerInfo getPlayerInfo();
+    Code:
+         0: aload_0
+         1: getfield      #50                 // Field playerInfo:Lnet/minecraft/client/multiplayer/PlayerInfo;
+         4: ifnonnull     24
+         7: aload_0
+         8: invokestatic  #54                 // Method net/minecraft/client/Minecraft.getInstance:()Lnet/minecraft/client/Minecraft;
+        11: invokevirtual #60                 // Method net/minecraft/client/Minecraft.getConnection:()Lnet/minecraft/client/multiplayer/ClientPacketListener;
+        14: aload_0
+        15: invokevirtual #64                 // Method getUUID:()Ljava/util/UUID;
+        18: invokevirtual #68                 // Method net/minecraft/client/multiplayer/ClientPacketListener.getPlayerInfo:(Ljava/util/UUID;)Lnet/minecraft/client/multiplayer/PlayerInfo;
+        21: putfield      #50                 // Field playerInfo:Lnet/minecraft/client/multiplayer/PlayerInfo;
+        24: aload_0
+        25: getfield      #50                 // Field playerInfo:Lnet/minecraft/client/multiplayer/PlayerInfo;
+        28: areturn
+
+  public void tick();
+    Code:
+         0: aload_0
+         1: getfield      #12                 // Field clientAvatarState:Lnet/minecraft/client/entity/ClientAvatarState;
+         4: aload_0
+         5: invokevirtual #73                 // Method position:()Lnet/minecraft/world/phys/Vec3;
+         8: aload_0
+         9: invokevirtual #77                 // Method getDeltaMovement:()Lnet/minecraft/world/phys/Vec3;
+        12: invokevirtual #80                 // Method net/minecraft/client/entity/ClientAvatarState.tick:(Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/phys/Vec3;)V
+        15: aload_0
+        16: invokespecial #84                 // Method net/minecraft/world/entity/player/Player.tick:()V
+        19: return
+
+  protected void addWalkedDistance(float);
+    Code:
+         0: aload_0
+         1: getfield      #12                 // Field clientAvatarState:Lnet/minecraft/client/entity/ClientAvatarState;
+         4: fload_1
+         5: invokevirtual #86                 // Method net/minecraft/client/entity/ClientAvatarState.addWalkDistance:(F)V
+         8: return
+
+  public net.minecraft.client.entity.ClientAvatarState avatarState();
+    Code:
+         0: aload_0
+         1: getfield      #12                 // Field clientAvatarState:Lnet/minecraft/client/entity/ClientAvatarState;
+         4: areturn
+
+  public net.minecraft.world.entity.player.PlayerSkin getSkin();
+    Code:
+         0: aload_0
+         1: invokevirtual #40                 // Method getPlayerInfo:()Lnet/minecraft/client/multiplayer/PlayerInfo;
+         4: astore_1
+         5: aload_1
+         6: ifnonnull     19
+         9: aload_0
+        10: invokevirtual #64                 // Method getUUID:()Ljava/util/UUID;
+        13: invokestatic  #90                 // Method net/minecraft/client/resources/DefaultPlayerSkin.get:(Ljava/util/UUID;)Lnet/minecraft/world/entity/player/PlayerSkin;
+        16: goto          23
+        19: aload_1
+        20: invokevirtual #96                 // Method net/minecraft/client/multiplayer/PlayerInfo.getSkin:()Lnet/minecraft/world/entity/player/PlayerSkin;
+        23: areturn
+
+  public net.minecraft.world.entity.animal.parrot.Parrot$Variant getParrotVariantOnShoulder(boolean);
+    Code:
+         0: iload_1
+         1: ifeq          11
+         4: aload_0
+         5: invokevirtual #100                // Method getShoulderParrotLeft:()Ljava/util/Optional;
+         8: goto          15
+        11: aload_0
+        12: invokevirtual #104                // Method getShoulderParrotRight:()Ljava/util/Optional;
+        15: aconst_null
+        16: invokevirtual #107                // Method java/util/Optional.orElse:(Ljava/lang/Object;)Ljava/lang/Object;
+        19: checkcast     #113                // class net/minecraft/world/entity/animal/parrot/Parrot$Variant
+        22: areturn
+
+  public void rideTick();
+    Code:
+         0: aload_0
+         1: invokespecial #115                // Method net/minecraft/world/entity/player/Player.rideTick:()V
+         4: aload_0
+         5: invokevirtual #118                // Method avatarState:()Lnet/minecraft/client/entity/ClientAvatarState;
+         8: invokevirtual #122                // Method net/minecraft/client/entity/ClientAvatarState.resetBob:()V
+        11: return
+
+  public void aiStep();
+    Code:
+         0: aload_0
+         1: invokevirtual #125                // Method updateBob:()V
+         4: aload_0
+         5: invokespecial #128                // Method net/minecraft/world/entity/player/Player.aiStep:()V
+         8: return
+
+  protected void updateBob();
+    Code:
+         0: aload_0
+         1: invokevirtual #131                // Method onGround:()Z
+         4: ifeq          21
+         7: aload_0
+         8: invokevirtual #135                // Method isDeadOrDying:()Z
+        11: ifne          21
+        14: aload_0
+        15: invokevirtual #138                // Method isSwimming:()Z
+        18: ifeq          26
+        21: fconst_0
+        22: fstore_1
+        23: goto          40
+        26: ldc           #141                // float 0.1f
+        28: aload_0
+        29: invokevirtual #77                 // Method getDeltaMovement:()Lnet/minecraft/world/phys/Vec3;
+        32: invokevirtual #142                // Method net/minecraft/world/phys/Vec3.horizontalDistance:()D
+        35: d2f
+        36: invokestatic  #148                // Method java/lang/Math.min:(FF)F
+        39: fstore_1
+        40: aload_0
+        41: invokevirtual #118                // Method avatarState:()Lnet/minecraft/client/entity/ClientAvatarState;
+        44: fload_1
+        45: invokevirtual #154                // Method net/minecraft/client/entity/ClientAvatarState.updateBob:(F)V
+        48: return
+
+  public float getFieldOfViewModifier(boolean, float);
+    Code:
+         0: fconst_1
+         1: fstore_3
+         2: aload_0
+         3: invokevirtual #156                // Method getAbilities:()Lnet/minecraft/world/entity/player/Abilities;
+         6: getfield      #160                // Field net/minecraft/world/entity/player/Abilities.flying:Z
+         9: ifeq          17
+        12: fload_3
+        13: ldc           #165                // float 1.1f
+        15: fmul
+        16: fstore_3
+        17: aload_0
+        18: invokevirtual #156                // Method getAbilities:()Lnet/minecraft/world/entity/player/Abilities;
+        21: invokevirtual #166                // Method net/minecraft/world/entity/player/Abilities.getWalkingSpeed:()F
+        24: fstore        4
+        26: fload         4
+        28: fconst_0
+        29: fcmpl
+        30: ifeq          55
+        33: aload_0
+        34: getstatic     #170                // Field net/minecraft/world/entity/ai/attributes/Attributes.MOVEMENT_SPEED:Lnet/minecraft/core/Holder;
+        37: invokevirtual #176                // Method getAttributeValue:(Lnet/minecraft/core/Holder;)D
+        40: d2f
+        41: fload         4
+        43: fdiv
+        44: fstore        5
+        46: fload_3
+        47: fload         5
+        49: fconst_1
+        50: fadd
+        51: fconst_2
+        52: fdiv
+        53: fmul
+        54: fstore_3
+        55: aload_0
+        56: invokevirtual #180                // Method isUsingItem:()Z
+        59: ifeq          119
+        62: aload_0
+        63: invokevirtual #183                // Method getUseItem:()Lnet/minecraft/world/item/ItemStack;
+        66: getstatic     #187                // Field net/minecraft/world/item/Items.BOW:Lnet/minecraft/world/item/Item;
+        69: invokevirtual #193                // Method net/minecraft/world/item/ItemStack.is:(Ljava/lang/Object;)Z
+        72: ifeq          105
+        75: aload_0
+        76: invokevirtual #198                // Method getTicksUsingItem:()I
+        79: i2f
+        80: ldc           #204                // float 20.0f
+        82: fdiv
+        83: fconst_1
+        84: invokestatic  #148                // Method java/lang/Math.min:(FF)F
+        87: fstore        5
+        89: fload_3
+        90: fconst_1
+        91: fload         5
+        93: invokestatic  #205                // Method net/minecraft/util/Mth.square:(F)F
+        96: ldc           #211                // float 0.15f
+        98: fmul
+        99: fsub
+       100: fmul
+       101: fstore_3
+       102: goto          119
+       105: iload_1
+       106: ifeq          119
+       109: aload_0
+       110: invokevirtual #212                // Method isScoping:()Z
+       113: ifeq          119
+       116: ldc           #141                // float 0.1f
+       118: freturn
+       119: fload_2
+       120: fconst_1
+       121: fload_3
+       122: invokestatic  #217                // Method net/minecraft/util/Mth.lerp:(FFF)F
+       125: freturn
+
+  public boolean showExtraEars();
+    Code:
+         0: aload_0
+         1: getfield      #36                 // Field showExtraEars:Z
+         4: ireturn
+}
