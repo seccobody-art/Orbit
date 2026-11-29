@@ -3,6 +3,9 @@ on:
   push:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -20,3 +23,28 @@ jobs:
         with:
           name: orbit
           path: build/libs/*.jar
+      - name: API dump
+        if: always()
+        run: |
+          OUT=api-dump.txt
+          : > $OUT
+          for J in $(find ~/.gradle/caches/fabric-loom -name '*.jar' -size +3M ! -name '*sources*' 2>/dev/null); do
+            if unzip -Z1 "$J" 2>/dev/null | grep -q 'net/minecraft/client/player/AbstractClientPlayer.class'; then
+              echo "JAR: $J" >> $OUT
+              echo "== Skin ile ilgili sinif adlari ==" >> $OUT
+              unzip -Z1 "$J" | grep -iE 'skin|PlayerModel|ClientAsset' | grep -v '\$' >> $OUT
+              CLASSES=$(unzip -Z1 "$J" | grep -E '^net/minecraft/(client/player/AbstractClientPlayer|world/entity/player/(PlayerSkin|PlayerModelType)|core/ClientAsset.*|client/renderer/texture/(TextureManager|DynamicTexture|AbstractTexture)|client/resources/SkinManager.*|client/multiplayer/PlayerInfo|resources/Identifier)\.class$|^com/mojang/blaze3d/platform/NativeImage\.class$' | sed 's/\.class$//; s#/#.#g')
+              echo "== Sinif ozetleri ==" >> $OUT
+              javap -p -cp "$J" $CLASSES >> $OUT 2>&1
+              echo "== AbstractClientPlayer bytecode ==" >> $OUT
+              javap -p -c -cp "$J" net.minecraft.client.player.AbstractClientPlayer >> $OUT 2>&1
+              break
+            fi
+          done
+      - name: Dump'i repoya kaydet
+        if: always()
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add api-dump.txt
+          git diff --cached --quiet || (git commit -m "api dump [skip ci]" && git push)
