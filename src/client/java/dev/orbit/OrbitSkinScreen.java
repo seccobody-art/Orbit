@@ -49,6 +49,14 @@ public class OrbitSkinScreen extends Screen {
     private static final String NAMES_FILE = "names.properties";
     private static final String MODEL_PREFIX = "model:";
 
+    // Ekran klavyesi satirlari (Turkce Q)
+    private static final String[] KB_ROWS = {
+            "1234567890",
+            "qwertyu\u0131op\u011f\u00fc",
+            "asdfghjkl\u015fi",
+            "zxcvbnm\u00f6\u00e7.-_"
+    };
+
     private final Screen parent;
     private final List<SkinEntry> skins = new ArrayList<>();
     private final Properties names = new Properties();
@@ -61,18 +69,13 @@ public class OrbitSkinScreen extends Screen {
     private boolean editing = false;
     private final StringBuilder editBuf = new StringBuilder();
     private String editError = null;
+    private boolean kbShift = false;
 
+    // Fiziksel klavye icin yedek yazma yolu
     private int pendingKey = -1;
     private boolean pendingShift = false;
     private long pendingAt = 0L;
     private long lastCharAt = 0L;
-
-    // Teshis sayaclari
-    private int dbgKeys = 0;
-    private int dbgChars = 0;
-    private int dbgLastKey = -1;
-    private int dbgLastChar = -1;
-    private int dbgClicks = 0;
 
     private int px, py, pw, ph;
     private int gridX, gridY, gridW, cols, rowsVisible;
@@ -174,6 +177,7 @@ public class OrbitSkinScreen extends Screen {
         if (selected < 0) return;
         editing = true;
         editError = null;
+        kbShift = false;
         pendingKey = -1;
         editBuf.setLength(0);
         String n = customName(selected);
@@ -207,6 +211,13 @@ public class OrbitSkinScreen extends Screen {
         }
     }
 
+    private void backspace() {
+        if (editBuf.length() > 0) {
+            editBuf.deleteCharAt(editBuf.length() - 1);
+            editError = null;
+        }
+    }
+
     private static boolean isPrintableKey(int key) {
         return key == 32 || (key >= 48 && key <= 57) || (key >= 65 && key <= 90);
     }
@@ -224,6 +235,89 @@ public class OrbitSkinScreen extends Screen {
         }
         insertCp(cp);
     }
+
+    // ---------- Ekran klavyesi ----------
+
+    private int kbCell() {
+        return Math.max(10, Math.min(18, (gridW + 2) / 12 - 2));
+    }
+
+    private String kbLabel(char ch) {
+        String s = String.valueOf(ch);
+        return kbShift ? s.toUpperCase(Locale.forLanguageTag("tr")) : s;
+    }
+
+    private void drawKeyboard(GuiGraphicsExtractor g, int mx, int my) {
+        int cell = kbCell();
+        int step = cell + 2;
+        for (int r = 0; r < KB_ROWS.length; r++) {
+            String row = KB_ROWS[r];
+            for (int i = 0; i < row.length(); i++) {
+                int x = gridX + i * step;
+                int y = gridY + r * step;
+                button(g, x, y, cell, cell, kbLabel(row.charAt(i)),
+                        inside(mx, my, x, y, cell, cell), CARD, CARD_HOVER);
+            }
+        }
+        int cy = gridY + KB_ROWS.length * step;
+        int shiftW = 2 * step - 2;
+        int spaceX = gridX + 2 * step;
+        int spaceW = 6 * step - 2;
+        int delX = gridX + 8 * step;
+        int okX = gridX + 10 * step;
+        button(g, gridX, cy, shiftW, cell, "Shift",
+                inside(mx, my, gridX, cy, shiftW, cell),
+                kbShift ? ACCENT : CARD, kbShift ? ACCENT_HOVER : CARD_HOVER);
+        button(g, spaceX, cy, spaceW, cell, "Bosluk",
+                inside(mx, my, spaceX, cy, spaceW, cell), CARD, CARD_HOVER);
+        button(g, delX, cy, shiftW, cell, "Sil",
+                inside(mx, my, delX, cy, shiftW, cell), CARD, CARD_HOVER);
+        button(g, okX, cy, shiftW, cell, "Tamam",
+                inside(mx, my, okX, cy, shiftW, cell), ACCENT, ACCENT_HOVER);
+    }
+
+    private boolean keyboardClick(double mx, double my) {
+        int cell = kbCell();
+        int step = cell + 2;
+        for (int r = 0; r < KB_ROWS.length; r++) {
+            String row = KB_ROWS[r];
+            for (int i = 0; i < row.length(); i++) {
+                int x = gridX + i * step;
+                int y = gridY + r * step;
+                if (inside(mx, my, x, y, cell, cell)) {
+                    insertCp(kbLabel(row.charAt(i)).codePointAt(0));
+                    kbShift = false;
+                    return true;
+                }
+            }
+        }
+        int cy = gridY + KB_ROWS.length * step;
+        int shiftW = 2 * step - 2;
+        int spaceX = gridX + 2 * step;
+        int spaceW = 6 * step - 2;
+        int delX = gridX + 8 * step;
+        int okX = gridX + 10 * step;
+        if (inside(mx, my, gridX, cy, shiftW, cell)) {
+            kbShift = !kbShift;
+            return true;
+        }
+        if (inside(mx, my, spaceX, cy, spaceW, cell)) {
+            insertCp(' ');
+            return true;
+        }
+        if (inside(mx, my, delX, cy, shiftW, cell)) {
+            backspace();
+            return true;
+        }
+        if (inside(mx, my, okX, cy, shiftW, cell)) {
+            flushPendingKey();
+            commitEdit();
+            return true;
+        }
+        return false;
+    }
+
+    // ---------- Yerlesim ve cizim ----------
 
     private void layout() {
         pw = Math.min(width - 16, 470);
@@ -310,11 +404,6 @@ public class OrbitSkinScreen extends Screen {
             g.text(this.font, TABS[i], px + 16, ty + 6, active ? TEXT : MUTED, true);
         }
 
-        // Teshis satirlari (sol alt)
-        g.text(this.font, "tus:" + dbgKeys + " (" + dbgLastKey + ")", px + 4, py + ph - 30, MUTED, true);
-        g.text(this.font, "kar:" + dbgChars + " (" + dbgLastChar + ")", px + 4, py + ph - 20, MUTED, true);
-        g.text(this.font, "yaz:" + editing + " tik:" + dbgClicks, px + 4, py + ph - 10, MUTED, true);
-
         if (tab != 0) {
             g.text(this.font, "Yakinda", gridX, gridY + 4, MUTED, true);
             return;
@@ -324,7 +413,11 @@ public class OrbitSkinScreen extends Screen {
             g.text(this.font, "orbit/skins klasorune PNG skin at", gridX, gridY + 4, MUTED, true);
         }
 
-        drawGrid(g, mx, my);
+        if (editing) {
+            drawKeyboard(g, mx, my);
+        } else {
+            drawGrid(g, mx, my);
+        }
         drawRightPanel(g, mx, my);
     }
 
@@ -412,7 +505,7 @@ public class OrbitSkinScreen extends Screen {
                 g.text(this.font, DUPLICATE_L1, rpX + 4, rpY + 21, ERROR, true);
                 g.text(this.font, DUPLICATE_L2, rpX + 4, rpY + 30, ERROR, true);
             } else {
-                g.text(this.font, "Enter: kaydet", rpX + 4, rpY + 21, MUTED, true);
+                g.text(this.font, "Soldan harf sec", rpX + 4, rpY + 21, MUTED, true);
             }
         } else {
             boolean hover = inside(mx, my, rpX + 4, rpY + 4, innerW, 12);
@@ -456,9 +549,10 @@ public class OrbitSkinScreen extends Screen {
                 inside(mx, my, rpX + 6, btn2Y(), bw, 16), ACCENT, ACCENT_HOVER);
     }
 
+    // ---------- Girdiler ----------
+
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        dbgClicks++;
         layout();
         double mx = event.x();
         double my = event.y();
@@ -477,17 +571,20 @@ public class OrbitSkinScreen extends Screen {
         }
         if (tab != 0) return super.mouseClicked(event, doubleClick);
 
-        int first = scroll * cols;
-        int last = Math.min(skins.size(), first + cols * rowsVisible);
-        for (int i = first; i < last; i++) {
-            int c = (i - first) % cols;
-            int r = (i - first) / cols;
-            int x = gridX + c * (CARD_SIZE + GAP);
-            int y = gridY + r * (CARD_SIZE + GAP);
-            if (inside(mx, my, x, y, CARD_SIZE, CARD_SIZE)) {
-                if (selected != i) editing = false;
-                selected = i;
-                return true;
+        if (editing) {
+            if (keyboardClick(mx, my)) return true;
+        } else {
+            int first = scroll * cols;
+            int last = Math.min(skins.size(), first + cols * rowsVisible);
+            for (int i = first; i < last; i++) {
+                int c = (i - first) % cols;
+                int r = (i - first) / cols;
+                int x = gridX + c * (CARD_SIZE + GAP);
+                int y = gridY + r * (CARD_SIZE + GAP);
+                if (inside(mx, my, x, y, CARD_SIZE, CARD_SIZE)) {
+                    selected = i;
+                    return true;
+                }
             }
         }
 
@@ -538,8 +635,6 @@ public class OrbitSkinScreen extends Screen {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        dbgKeys++;
-        dbgLastKey = event.key();
         if (editing) {
             int key = event.key();
             if (key == 256) {
@@ -551,10 +646,7 @@ public class OrbitSkinScreen extends Screen {
                 commitEdit();
             } else if (key == 259) {
                 flushPendingKey();
-                if (editBuf.length() > 0) {
-                    editBuf.deleteCharAt(editBuf.length() - 1);
-                    editError = null;
-                }
+                backspace();
             } else if (isPrintableKey(key)) {
                 flushPendingKey();
                 pendingKey = key;
@@ -568,8 +660,6 @@ public class OrbitSkinScreen extends Screen {
 
     @Override
     public boolean charTyped(CharacterEvent event) {
-        dbgChars++;
-        dbgLastChar = event.codepoint();
         if (editing) {
             lastCharAt = System.currentTimeMillis();
             pendingKey = -1;
@@ -590,4 +680,4 @@ public class OrbitSkinScreen extends Screen {
     public void onClose() {
         this.minecraft.gui.setScreen(this.parent);
     }
-			}
+	}
