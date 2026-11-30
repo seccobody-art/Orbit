@@ -62,11 +62,17 @@ public class OrbitSkinScreen extends Screen {
     private final StringBuilder editBuf = new StringBuilder();
     private String editError = null;
 
-    // Telefon klavyesi bazen sadece tus olayi gonderir, bu yuzden yedek yazma yolu
     private int pendingKey = -1;
     private boolean pendingShift = false;
     private long pendingAt = 0L;
     private long lastCharAt = 0L;
+
+    // Teshis sayaclari
+    private int dbgKeys = 0;
+    private int dbgChars = 0;
+    private int dbgLastKey = -1;
+    private int dbgLastChar = -1;
+    private int dbgClicks = 0;
 
     private int px, py, pw, ph;
     private int gridX, gridY, gridW, cols, rowsVisible;
@@ -304,6 +310,11 @@ public class OrbitSkinScreen extends Screen {
             g.text(this.font, TABS[i], px + 16, ty + 6, active ? TEXT : MUTED, true);
         }
 
+        // Teshis satirlari (sol alt)
+        g.text(this.font, "tus:" + dbgKeys + " (" + dbgLastKey + ")", px + 4, py + ph - 30, MUTED, true);
+        g.text(this.font, "kar:" + dbgChars + " (" + dbgLastChar + ")", px + 4, py + ph - 20, MUTED, true);
+        g.text(this.font, "yaz:" + editing + " tik:" + dbgClicks, px + 4, py + ph - 10, MUTED, true);
+
         if (tab != 0) {
             g.text(this.font, "Yakinda", gridX, gridY + 4, MUTED, true);
             return;
@@ -447,6 +458,7 @@ public class OrbitSkinScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        dbgClicks++;
         layout();
         double mx = event.x();
         double my = event.y();
@@ -526,6 +538,8 @@ public class OrbitSkinScreen extends Screen {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
+        dbgKeys++;
+        dbgLastKey = event.key();
         if (editing) {
             int key = event.key();
             if (key == 256) {
@@ -554,6 +568,8 @@ public class OrbitSkinScreen extends Screen {
 
     @Override
     public boolean charTyped(CharacterEvent event) {
+        dbgChars++;
+        dbgLastChar = event.codepoint();
         if (editing) {
             lastCharAt = System.currentTimeMillis();
             pendingKey = -1;
@@ -574,4 +590,4 @@ public class OrbitSkinScreen extends Screen {
     public void onClose() {
         this.minecraft.gui.setScreen(this.parent);
     }
-								}
+			}
