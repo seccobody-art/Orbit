@@ -1,3 +1,283 @@
+== JAR: /home/runner/.gradle/caches/fabric-loom/26.3/minecraft-common.jar
+Compiled from "ClientAsset.java"
+public interface net.minecraft.core.ClientAsset {
+  public abstract net.minecraft.resources.Identifier id();
+}
+Compiled from "ClientAsset.java"
+public final class net.minecraft.core.ClientAsset$ResourceTexture extends java.lang.Record implements net.minecraft.core.ClientAsset$Texture {
+  private final net.minecraft.resources.Identifier id;
+  private final net.minecraft.resources.Identifier texturePath;
+  public static final com.mojang.serialization.Codec<net.minecraft.core.ClientAsset$ResourceTexture> CODEC;
+  public static final com.mojang.serialization.MapCodec<net.minecraft.core.ClientAsset$ResourceTexture> DEFAULT_FIELD_CODEC;
+  public static final net.minecraft.network.codec.StreamCodec<io.netty.buffer.ByteBuf, net.minecraft.core.ClientAsset$ResourceTexture> STREAM_CODEC;
+  public net.minecraft.core.ClientAsset$ResourceTexture(net.minecraft.resources.Identifier);
+  public net.minecraft.core.ClientAsset$ResourceTexture(net.minecraft.resources.Identifier, net.minecraft.resources.Identifier);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public net.minecraft.resources.Identifier id();
+  public net.minecraft.resources.Identifier texturePath();
+  private static java.lang.String lambda$new$0(java.lang.String);
+  static {};
+}
+Compiled from "PlayerSkin.java"
+public final class net.minecraft.world.entity.player.PlayerSkin extends java.lang.Record {
+  private final net.minecraft.core.ClientAsset$Texture body;
+  private final net.minecraft.core.ClientAsset$Texture cape;
+  private final net.minecraft.core.ClientAsset$Texture elytra;
+  private final net.minecraft.world.entity.player.PlayerModelType model;
+  private final boolean secure;
+  public net.minecraft.world.entity.player.PlayerSkin(net.minecraft.core.ClientAsset$Texture, net.minecraft.core.ClientAsset$Texture, net.minecraft.core.ClientAsset$Texture, net.minecraft.world.entity.player.PlayerModelType, boolean);
+  public static net.minecraft.world.entity.player.PlayerSkin insecure(net.minecraft.core.ClientAsset$Texture, net.minecraft.core.ClientAsset$Texture, net.minecraft.core.ClientAsset$Texture, net.minecraft.world.entity.player.PlayerModelType);
+  public net.minecraft.world.entity.player.PlayerSkin with(net.minecraft.world.entity.player.PlayerSkin$Patch);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public net.minecraft.core.ClientAsset$Texture body();
+  public net.minecraft.core.ClientAsset$Texture cape();
+  public net.minecraft.core.ClientAsset$Texture elytra();
+  public net.minecraft.world.entity.player.PlayerModelType model();
+  public boolean secure();
+}
+Compiled from "ClientAsset.java"
+public interface net.minecraft.core.ClientAsset$Texture extends net.minecraft.core.ClientAsset {
+  public abstract net.minecraft.resources.Identifier texturePath();
+}
+Compiled from "PlayerModelType.java"
+public final class net.minecraft.world.entity.player.PlayerModelType extends java.lang.Enum<net.minecraft.world.entity.player.PlayerModelType> implements net.minecraft.util.StringRepresentable {
+  public static final net.minecraft.world.entity.player.PlayerModelType SLIM;
+  public static final net.minecraft.world.entity.player.PlayerModelType WIDE;
+  public static final com.mojang.serialization.Codec<net.minecraft.world.entity.player.PlayerModelType> CODEC;
+  private static final java.util.function.Function<java.lang.String, net.minecraft.world.entity.player.PlayerModelType> NAME_LOOKUP;
+  public static final net.minecraft.network.codec.StreamCodec<io.netty.buffer.ByteBuf, net.minecraft.world.entity.player.PlayerModelType> STREAM_CODEC;
+  private final java.lang.String id;
+  private final java.lang.String legacyServicesId;
+  private static final net.minecraft.world.entity.player.PlayerModelType[] $VALUES;
+  public static net.minecraft.world.entity.player.PlayerModelType[] values();
+  public static net.minecraft.world.entity.player.PlayerModelType valueOf(java.lang.String);
+  private net.minecraft.world.entity.player.PlayerModelType(java.lang.String, java.lang.String);
+  public static net.minecraft.world.entity.player.PlayerModelType byLegacyServicesName(java.lang.String);
+  public java.lang.String getSerializedName();
+  private static net.minecraft.world.entity.player.PlayerModelType[] $values();
+  private static java.lang.Boolean lambda$static$2(net.minecraft.world.entity.player.PlayerModelType);
+  private static net.minecraft.world.entity.player.PlayerModelType lambda$static$1(java.lang.Boolean);
+  private static java.lang.String lambda$static$0(net.minecraft.world.entity.player.PlayerModelType);
+  static {};
+}
+Compiled from "PlayerSkin.java"
+public final class net.minecraft.world.entity.player.PlayerSkin$Patch extends java.lang.Record {
+  private final java.util.Optional<net.minecraft.core.ClientAsset$ResourceTexture> body;
+  private final java.util.Optional<net.minecraft.core.ClientAsset$ResourceTexture> cape;
+  private final java.util.Optional<net.minecraft.core.ClientAsset$ResourceTexture> elytra;
+  private final java.util.Optional<net.minecraft.world.entity.player.PlayerModelType> model;
+  public static final net.minecraft.world.entity.player.PlayerSkin$Patch EMPTY;
+  public static final com.mojang.serialization.MapCodec<net.minecraft.world.entity.player.PlayerSkin$Patch> MAP_CODEC;
+  public static final net.minecraft.network.codec.StreamCodec<io.netty.buffer.ByteBuf, net.minecraft.world.entity.player.PlayerSkin$Patch> STREAM_CODEC;
+  public net.minecraft.world.entity.player.PlayerSkin$Patch(java.util.Optional<net.minecraft.core.ClientAsset$ResourceTexture>, java.util.Optional<net.minecraft.core.ClientAsset$ResourceTexture>, java.util.Optional<net.minecraft.core.ClientAsset$ResourceTexture>, java.util.Optional<net.minecraft.world.entity.player.PlayerModelType>);
+  public static net.minecraft.world.entity.player.PlayerSkin$Patch create(java.util.Optional<net.minecraft.core.ClientAsset$ResourceTexture>, java.util.Optional<net.minecraft.core.ClientAsset$ResourceTexture>, java.util.Optional<net.minecraft.core.ClientAsset$ResourceTexture>, java.util.Optional<net.minecraft.world.entity.player.PlayerModelType>);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.util.Optional<net.minecraft.core.ClientAsset$ResourceTexture> body();
+  public java.util.Optional<net.minecraft.core.ClientAsset$ResourceTexture> cape();
+  public java.util.Optional<net.minecraft.core.ClientAsset$ResourceTexture> elytra();
+  public java.util.Optional<net.minecraft.world.entity.player.PlayerModelType> model();
+  private static com.mojang.datafixers.kinds.App lambda$static$0(com.mojang.serialization.codecs.RecordCodecBuilder$Instance);
+  static {};
+}
+Compiled from "ClientAsset.java"
+public final class net.minecraft.core.ClientAsset$DownloadedTexture extends java.lang.Record implements net.minecraft.core.ClientAsset$Texture {
+  private final net.minecraft.resources.Identifier texturePath;
+  private final java.lang.String url;
+  public net.minecraft.core.ClientAsset$DownloadedTexture(net.minecraft.resources.Identifier, java.lang.String);
+  public net.minecraft.resources.Identifier id();
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public net.minecraft.resources.Identifier texturePath();
+  public java.lang.String url();
+}
+== Identifier
+public final class net.minecraft.resources.Identifier implements java.lang.Comparable<net.minecraft.resources.Identifier> {
+  public static final com.mojang.serialization.Codec<net.minecraft.resources.Identifier> CODEC;
+  public static final net.minecraft.network.codec.StreamCodec<io.netty.buffer.ByteBuf, net.minecraft.resources.Identifier> STREAM_CODEC;
+  public static final com.mojang.brigadier.exceptions.SimpleCommandExceptionType ERROR_INVALID;
+  public static final char NAMESPACE_SEPARATOR;
+  public static final java.lang.String DEFAULT_NAMESPACE;
+  public static final java.lang.String REALMS_NAMESPACE;
+  public static final java.lang.String ALLOWED_NAMESPACE_CHARACTERS;
+  public static net.minecraft.resources.Identifier fromNamespaceAndPath(java.lang.String, java.lang.String);
+  public static net.minecraft.resources.Identifier parse(java.lang.String);
+  public static net.minecraft.resources.Identifier withDefaultNamespace(java.lang.String);
+  public static net.minecraft.resources.Identifier tryParse(java.lang.String);
+  public static net.minecraft.resources.Identifier tryBuild(java.lang.String, java.lang.String);
+  public static net.minecraft.resources.Identifier bySeparator(java.lang.String, char);
+  public static net.minecraft.resources.Identifier tryBySeparator(java.lang.String, char);
+  public static com.mojang.serialization.DataResult<net.minecraft.resources.Identifier> read(java.lang.String);
+  public java.lang.String getPath();
+  public java.lang.String getNamespace();
+  public net.minecraft.resources.Identifier withPath(java.lang.String);
+  public net.minecraft.resources.Identifier withPath(java.util.function.UnaryOperator<java.lang.String>);
+  public net.minecraft.resources.Identifier withPrefix(java.lang.String);
+  public net.minecraft.resources.Identifier withSuffix(java.lang.String);
+  public java.lang.String toString();
+  public boolean equals(java.lang.Object);
+  public int hashCode();
+  public int compareTo(net.minecraft.resources.Identifier);
+  public java.nio.file.Path resolveAgainst(java.nio.file.Path);
+  public java.lang.String toDebugFileName();
+  public java.lang.String toLanguageKey();
+  public java.lang.String toShortLanguageKey();
+  public java.lang.String toShortString();
+  public java.lang.String toLanguageKey(java.lang.String);
+  public java.lang.String toLanguageKey(java.lang.String, java.lang.String);
+  public static net.minecraft.resources.Identifier read(com.mojang.brigadier.StringReader) throws com.mojang.brigadier.exceptions.CommandSyntaxException;
+  public static net.minecraft.resources.Identifier readNonEmpty(com.mojang.brigadier.StringReader) throws com.mojang.brigadier.exceptions.CommandSyntaxException;
+  public static boolean isAllowedInIdentifier(char);
+  public static boolean isValidPath(java.lang.String);
+  public static boolean isValidNamespace(java.lang.String);
+  public static boolean validPathChar(char);
+  public int compareTo(java.lang.Object);
+== JAR: /home/runner/.gradle/caches/fabric-loom/26.3/minecraft-extracted_server.jar
+Compiled from "ClientAsset.java"
+public final class net.minecraft.core.ClientAsset$DownloadedTexture extends java.lang.Record implements net.minecraft.core.ClientAsset$Texture {
+  private final net.minecraft.resources.Identifier texturePath;
+  private final java.lang.String url;
+  public net.minecraft.core.ClientAsset$DownloadedTexture(net.minecraft.resources.Identifier, java.lang.String);
+  public net.minecraft.resources.Identifier id();
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public net.minecraft.resources.Identifier texturePath();
+  public java.lang.String url();
+}
+Compiled from "ClientAsset.java"
+public final class net.minecraft.core.ClientAsset$ResourceTexture extends java.lang.Record implements net.minecraft.core.ClientAsset$Texture {
+  private final net.minecraft.resources.Identifier id;
+  private final net.minecraft.resources.Identifier texturePath;
+  public static final com.mojang.serialization.Codec<net.minecraft.core.ClientAsset$ResourceTexture> CODEC;
+  public static final com.mojang.serialization.MapCodec<net.minecraft.core.ClientAsset$ResourceTexture> DEFAULT_FIELD_CODEC;
+  public static final net.minecraft.network.codec.StreamCodec<io.netty.buffer.ByteBuf, net.minecraft.core.ClientAsset$ResourceTexture> STREAM_CODEC;
+  public net.minecraft.core.ClientAsset$ResourceTexture(net.minecraft.resources.Identifier);
+  public net.minecraft.core.ClientAsset$ResourceTexture(net.minecraft.resources.Identifier, net.minecraft.resources.Identifier);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public net.minecraft.resources.Identifier id();
+  public net.minecraft.resources.Identifier texturePath();
+  private static java.lang.String lambda$new$0(java.lang.String);
+  static {};
+}
+Compiled from "ClientAsset.java"
+public interface net.minecraft.core.ClientAsset$Texture extends net.minecraft.core.ClientAsset {
+  public abstract net.minecraft.resources.Identifier texturePath();
+}
+Compiled from "ClientAsset.java"
+public interface net.minecraft.core.ClientAsset {
+  public abstract net.minecraft.resources.Identifier id();
+}
+Compiled from "PlayerModelType.java"
+public final class net.minecraft.world.entity.player.PlayerModelType extends java.lang.Enum<net.minecraft.world.entity.player.PlayerModelType> implements net.minecraft.util.StringRepresentable {
+  public static final net.minecraft.world.entity.player.PlayerModelType SLIM;
+  public static final net.minecraft.world.entity.player.PlayerModelType WIDE;
+  public static final com.mojang.serialization.Codec<net.minecraft.world.entity.player.PlayerModelType> CODEC;
+  private static final java.util.function.Function<java.lang.String, net.minecraft.world.entity.player.PlayerModelType> NAME_LOOKUP;
+  public static final net.minecraft.network.codec.StreamCodec<io.netty.buffer.ByteBuf, net.minecraft.world.entity.player.PlayerModelType> STREAM_CODEC;
+  private final java.lang.String id;
+  private final java.lang.String legacyServicesId;
+  private static final net.minecraft.world.entity.player.PlayerModelType[] $VALUES;
+  public static net.minecraft.world.entity.player.PlayerModelType[] values();
+  public static net.minecraft.world.entity.player.PlayerModelType valueOf(java.lang.String);
+  private net.minecraft.world.entity.player.PlayerModelType(java.lang.String, java.lang.String);
+  public static net.minecraft.world.entity.player.PlayerModelType byLegacyServicesName(java.lang.String);
+  public java.lang.String getSerializedName();
+  private static net.minecraft.world.entity.player.PlayerModelType[] $values();
+  private static java.lang.Boolean lambda$static$2(net.minecraft.world.entity.player.PlayerModelType);
+  private static net.minecraft.world.entity.player.PlayerModelType lambda$static$1(java.lang.Boolean);
+  private static java.lang.String lambda$static$0(net.minecraft.world.entity.player.PlayerModelType);
+  static {};
+}
+Compiled from "PlayerSkin.java"
+public final class net.minecraft.world.entity.player.PlayerSkin$Patch extends java.lang.Record {
+  private final java.util.Optional<net.minecraft.core.ClientAsset$ResourceTexture> body;
+  private final java.util.Optional<net.minecraft.core.ClientAsset$ResourceTexture> cape;
+  private final java.util.Optional<net.minecraft.core.ClientAsset$ResourceTexture> elytra;
+  private final java.util.Optional<net.minecraft.world.entity.player.PlayerModelType> model;
+  public static final net.minecraft.world.entity.player.PlayerSkin$Patch EMPTY;
+  public static final com.mojang.serialization.MapCodec<net.minecraft.world.entity.player.PlayerSkin$Patch> MAP_CODEC;
+  public static final net.minecraft.network.codec.StreamCodec<io.netty.buffer.ByteBuf, net.minecraft.world.entity.player.PlayerSkin$Patch> STREAM_CODEC;
+  public net.minecraft.world.entity.player.PlayerSkin$Patch(java.util.Optional<net.minecraft.core.ClientAsset$ResourceTexture>, java.util.Optional<net.minecraft.core.ClientAsset$ResourceTexture>, java.util.Optional<net.minecraft.core.ClientAsset$ResourceTexture>, java.util.Optional<net.minecraft.world.entity.player.PlayerModelType>);
+  public static net.minecraft.world.entity.player.PlayerSkin$Patch create(java.util.Optional<net.minecraft.core.ClientAsset$ResourceTexture>, java.util.Optional<net.minecraft.core.ClientAsset$ResourceTexture>, java.util.Optional<net.minecraft.core.ClientAsset$ResourceTexture>, java.util.Optional<net.minecraft.world.entity.player.PlayerModelType>);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.util.Optional<net.minecraft.core.ClientAsset$ResourceTexture> body();
+  public java.util.Optional<net.minecraft.core.ClientAsset$ResourceTexture> cape();
+  public java.util.Optional<net.minecraft.core.ClientAsset$ResourceTexture> elytra();
+  public java.util.Optional<net.minecraft.world.entity.player.PlayerModelType> model();
+  private static com.mojang.datafixers.kinds.App lambda$static$0(com.mojang.serialization.codecs.RecordCodecBuilder$Instance);
+  static {};
+}
+Compiled from "PlayerSkin.java"
+public final class net.minecraft.world.entity.player.PlayerSkin extends java.lang.Record {
+  private final net.minecraft.core.ClientAsset$Texture body;
+  private final net.minecraft.core.ClientAsset$Texture cape;
+  private final net.minecraft.core.ClientAsset$Texture elytra;
+  private final net.minecraft.world.entity.player.PlayerModelType model;
+  private final boolean secure;
+  public net.minecraft.world.entity.player.PlayerSkin(net.minecraft.core.ClientAsset$Texture, net.minecraft.core.ClientAsset$Texture, net.minecraft.core.ClientAsset$Texture, net.minecraft.world.entity.player.PlayerModelType, boolean);
+  public static net.minecraft.world.entity.player.PlayerSkin insecure(net.minecraft.core.ClientAsset$Texture, net.minecraft.core.ClientAsset$Texture, net.minecraft.core.ClientAsset$Texture, net.minecraft.world.entity.player.PlayerModelType);
+  public net.minecraft.world.entity.player.PlayerSkin with(net.minecraft.world.entity.player.PlayerSkin$Patch);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public net.minecraft.core.ClientAsset$Texture body();
+  public net.minecraft.core.ClientAsset$Texture cape();
+  public net.minecraft.core.ClientAsset$Texture elytra();
+  public net.minecraft.world.entity.player.PlayerModelType model();
+  public boolean secure();
+}
+== Identifier
+public final class net.minecraft.resources.Identifier implements java.lang.Comparable<net.minecraft.resources.Identifier> {
+  public static final com.mojang.serialization.Codec<net.minecraft.resources.Identifier> CODEC;
+  public static final net.minecraft.network.codec.StreamCodec<io.netty.buffer.ByteBuf, net.minecraft.resources.Identifier> STREAM_CODEC;
+  public static final com.mojang.brigadier.exceptions.SimpleCommandExceptionType ERROR_INVALID;
+  public static final char NAMESPACE_SEPARATOR;
+  public static final java.lang.String DEFAULT_NAMESPACE;
+  public static final java.lang.String REALMS_NAMESPACE;
+  public static final java.lang.String ALLOWED_NAMESPACE_CHARACTERS;
+  public static net.minecraft.resources.Identifier fromNamespaceAndPath(java.lang.String, java.lang.String);
+  public static net.minecraft.resources.Identifier parse(java.lang.String);
+  public static net.minecraft.resources.Identifier withDefaultNamespace(java.lang.String);
+  public static net.minecraft.resources.Identifier tryParse(java.lang.String);
+  public static net.minecraft.resources.Identifier tryBuild(java.lang.String, java.lang.String);
+  public static net.minecraft.resources.Identifier bySeparator(java.lang.String, char);
+  public static net.minecraft.resources.Identifier tryBySeparator(java.lang.String, char);
+  public static com.mojang.serialization.DataResult<net.minecraft.resources.Identifier> read(java.lang.String);
+  public java.lang.String getPath();
+  public java.lang.String getNamespace();
+  public net.minecraft.resources.Identifier withPath(java.lang.String);
+  public net.minecraft.resources.Identifier withPath(java.util.function.UnaryOperator<java.lang.String>);
+  public net.minecraft.resources.Identifier withPrefix(java.lang.String);
+  public net.minecraft.resources.Identifier withSuffix(java.lang.String);
+  public java.lang.String toString();
+  public boolean equals(java.lang.Object);
+  public int hashCode();
+  public int compareTo(net.minecraft.resources.Identifier);
+  public java.nio.file.Path resolveAgainst(java.nio.file.Path);
+  public java.lang.String toDebugFileName();
+  public java.lang.String toLanguageKey();
+  public java.lang.String toShortLanguageKey();
+  public java.lang.String toShortString();
+  public java.lang.String toLanguageKey(java.lang.String);
+  public java.lang.String toLanguageKey(java.lang.String, java.lang.String);
+  public static net.minecraft.resources.Identifier read(com.mojang.brigadier.StringReader) throws com.mojang.brigadier.exceptions.CommandSyntaxException;
+  public static net.minecraft.resources.Identifier readNonEmpty(com.mojang.brigadier.StringReader) throws com.mojang.brigadier.exceptions.CommandSyntaxException;
+  public static boolean isAllowedInIdentifier(char);
+  public static boolean isValidPath(java.lang.String);
+  public static boolean isValidNamespace(java.lang.String);
+  public static boolean validPathChar(char);
+  public int compareTo(java.lang.Object);
 == JAR: /home/runner/.gradle/caches/fabric-loom/26.3/minecraft-client-only.jar
 Compiled from "ClientAvatarEntity.java"
 public interface net.minecraft.client.entity.ClientAvatarEntity {
@@ -341,7 +621,7 @@ public final class net.minecraft.resources.Identifier implements java.lang.Compa
   public com.mojang.authlib.GameProfile getGameProfile();
   public net.minecraft.client.renderer.texture.TextureManager getTextureManager();
   public net.minecraft.client.resources.SkinManager getSkinManager();
-== JAR: /home/runner/.gradle/caches/fabric-loom/26.3/minecraft-common.jar
+== JAR: /home/runner/.gradle/caches/fabric-loom/minecraftMaven/net/minecraft/minecraft-common-deobf/26.3/minecraft-common-deobf-26.3.jar
 Compiled from "ClientAsset.java"
 public interface net.minecraft.core.ClientAsset {
   public abstract net.minecraft.resources.Identifier id();
@@ -439,146 +719,6 @@ public final class net.minecraft.core.ClientAsset$DownloadedTexture extends java
   public final boolean equals(java.lang.Object);
   public net.minecraft.resources.Identifier texturePath();
   public java.lang.String url();
-}
-== Identifier
-public final class net.minecraft.resources.Identifier implements java.lang.Comparable<net.minecraft.resources.Identifier> {
-  public static final com.mojang.serialization.Codec<net.minecraft.resources.Identifier> CODEC;
-  public static final net.minecraft.network.codec.StreamCodec<io.netty.buffer.ByteBuf, net.minecraft.resources.Identifier> STREAM_CODEC;
-  public static final com.mojang.brigadier.exceptions.SimpleCommandExceptionType ERROR_INVALID;
-  public static final char NAMESPACE_SEPARATOR;
-  public static final java.lang.String DEFAULT_NAMESPACE;
-  public static final java.lang.String REALMS_NAMESPACE;
-  public static final java.lang.String ALLOWED_NAMESPACE_CHARACTERS;
-  public static net.minecraft.resources.Identifier fromNamespaceAndPath(java.lang.String, java.lang.String);
-  public static net.minecraft.resources.Identifier parse(java.lang.String);
-  public static net.minecraft.resources.Identifier withDefaultNamespace(java.lang.String);
-  public static net.minecraft.resources.Identifier tryParse(java.lang.String);
-  public static net.minecraft.resources.Identifier tryBuild(java.lang.String, java.lang.String);
-  public static net.minecraft.resources.Identifier bySeparator(java.lang.String, char);
-  public static net.minecraft.resources.Identifier tryBySeparator(java.lang.String, char);
-  public static com.mojang.serialization.DataResult<net.minecraft.resources.Identifier> read(java.lang.String);
-  public java.lang.String getPath();
-  public java.lang.String getNamespace();
-  public net.minecraft.resources.Identifier withPath(java.lang.String);
-  public net.minecraft.resources.Identifier withPath(java.util.function.UnaryOperator<java.lang.String>);
-  public net.minecraft.resources.Identifier withPrefix(java.lang.String);
-  public net.minecraft.resources.Identifier withSuffix(java.lang.String);
-  public java.lang.String toString();
-  public boolean equals(java.lang.Object);
-  public int hashCode();
-  public int compareTo(net.minecraft.resources.Identifier);
-  public java.nio.file.Path resolveAgainst(java.nio.file.Path);
-  public java.lang.String toDebugFileName();
-  public java.lang.String toLanguageKey();
-  public java.lang.String toShortLanguageKey();
-  public java.lang.String toShortString();
-  public java.lang.String toLanguageKey(java.lang.String);
-  public java.lang.String toLanguageKey(java.lang.String, java.lang.String);
-  public static net.minecraft.resources.Identifier read(com.mojang.brigadier.StringReader) throws com.mojang.brigadier.exceptions.CommandSyntaxException;
-  public static net.minecraft.resources.Identifier readNonEmpty(com.mojang.brigadier.StringReader) throws com.mojang.brigadier.exceptions.CommandSyntaxException;
-  public static boolean isAllowedInIdentifier(char);
-  public static boolean isValidPath(java.lang.String);
-  public static boolean isValidNamespace(java.lang.String);
-  public static boolean validPathChar(char);
-  public int compareTo(java.lang.Object);
-== JAR: /home/runner/.gradle/caches/fabric-loom/26.3/minecraft-extracted_server.jar
-Compiled from "ClientAsset.java"
-public final class net.minecraft.core.ClientAsset$DownloadedTexture extends java.lang.Record implements net.minecraft.core.ClientAsset$Texture {
-  private final net.minecraft.resources.Identifier texturePath;
-  private final java.lang.String url;
-  public net.minecraft.core.ClientAsset$DownloadedTexture(net.minecraft.resources.Identifier, java.lang.String);
-  public net.minecraft.resources.Identifier id();
-  public final java.lang.String toString();
-  public final int hashCode();
-  public final boolean equals(java.lang.Object);
-  public net.minecraft.resources.Identifier texturePath();
-  public java.lang.String url();
-}
-Compiled from "ClientAsset.java"
-public final class net.minecraft.core.ClientAsset$ResourceTexture extends java.lang.Record implements net.minecraft.core.ClientAsset$Texture {
-  private final net.minecraft.resources.Identifier id;
-  private final net.minecraft.resources.Identifier texturePath;
-  public static final com.mojang.serialization.Codec<net.minecraft.core.ClientAsset$ResourceTexture> CODEC;
-  public static final com.mojang.serialization.MapCodec<net.minecraft.core.ClientAsset$ResourceTexture> DEFAULT_FIELD_CODEC;
-  public static final net.minecraft.network.codec.StreamCodec<io.netty.buffer.ByteBuf, net.minecraft.core.ClientAsset$ResourceTexture> STREAM_CODEC;
-  public net.minecraft.core.ClientAsset$ResourceTexture(net.minecraft.resources.Identifier);
-  public net.minecraft.core.ClientAsset$ResourceTexture(net.minecraft.resources.Identifier, net.minecraft.resources.Identifier);
-  public final java.lang.String toString();
-  public final int hashCode();
-  public final boolean equals(java.lang.Object);
-  public net.minecraft.resources.Identifier id();
-  public net.minecraft.resources.Identifier texturePath();
-  private static java.lang.String lambda$new$0(java.lang.String);
-  static {};
-}
-Compiled from "ClientAsset.java"
-public interface net.minecraft.core.ClientAsset$Texture extends net.minecraft.core.ClientAsset {
-  public abstract net.minecraft.resources.Identifier texturePath();
-}
-Compiled from "ClientAsset.java"
-public interface net.minecraft.core.ClientAsset {
-  public abstract net.minecraft.resources.Identifier id();
-}
-Compiled from "PlayerModelType.java"
-public final class net.minecraft.world.entity.player.PlayerModelType extends java.lang.Enum<net.minecraft.world.entity.player.PlayerModelType> implements net.minecraft.util.StringRepresentable {
-  public static final net.minecraft.world.entity.player.PlayerModelType SLIM;
-  public static final net.minecraft.world.entity.player.PlayerModelType WIDE;
-  public static final com.mojang.serialization.Codec<net.minecraft.world.entity.player.PlayerModelType> CODEC;
-  private static final java.util.function.Function<java.lang.String, net.minecraft.world.entity.player.PlayerModelType> NAME_LOOKUP;
-  public static final net.minecraft.network.codec.StreamCodec<io.netty.buffer.ByteBuf, net.minecraft.world.entity.player.PlayerModelType> STREAM_CODEC;
-  private final java.lang.String id;
-  private final java.lang.String legacyServicesId;
-  private static final net.minecraft.world.entity.player.PlayerModelType[] $VALUES;
-  public static net.minecraft.world.entity.player.PlayerModelType[] values();
-  public static net.minecraft.world.entity.player.PlayerModelType valueOf(java.lang.String);
-  private net.minecraft.world.entity.player.PlayerModelType(java.lang.String, java.lang.String);
-  public static net.minecraft.world.entity.player.PlayerModelType byLegacyServicesName(java.lang.String);
-  public java.lang.String getSerializedName();
-  private static net.minecraft.world.entity.player.PlayerModelType[] $values();
-  private static java.lang.Boolean lambda$static$2(net.minecraft.world.entity.player.PlayerModelType);
-  private static net.minecraft.world.entity.player.PlayerModelType lambda$static$1(java.lang.Boolean);
-  private static java.lang.String lambda$static$0(net.minecraft.world.entity.player.PlayerModelType);
-  static {};
-}
-Compiled from "PlayerSkin.java"
-public final class net.minecraft.world.entity.player.PlayerSkin$Patch extends java.lang.Record {
-  private final java.util.Optional<net.minecraft.core.ClientAsset$ResourceTexture> body;
-  private final java.util.Optional<net.minecraft.core.ClientAsset$ResourceTexture> cape;
-  private final java.util.Optional<net.minecraft.core.ClientAsset$ResourceTexture> elytra;
-  private final java.util.Optional<net.minecraft.world.entity.player.PlayerModelType> model;
-  public static final net.minecraft.world.entity.player.PlayerSkin$Patch EMPTY;
-  public static final com.mojang.serialization.MapCodec<net.minecraft.world.entity.player.PlayerSkin$Patch> MAP_CODEC;
-  public static final net.minecraft.network.codec.StreamCodec<io.netty.buffer.ByteBuf, net.minecraft.world.entity.player.PlayerSkin$Patch> STREAM_CODEC;
-  public net.minecraft.world.entity.player.PlayerSkin$Patch(java.util.Optional<net.minecraft.core.ClientAsset$ResourceTexture>, java.util.Optional<net.minecraft.core.ClientAsset$ResourceTexture>, java.util.Optional<net.minecraft.core.ClientAsset$ResourceTexture>, java.util.Optional<net.minecraft.world.entity.player.PlayerModelType>);
-  public static net.minecraft.world.entity.player.PlayerSkin$Patch create(java.util.Optional<net.minecraft.core.ClientAsset$ResourceTexture>, java.util.Optional<net.minecraft.core.ClientAsset$ResourceTexture>, java.util.Optional<net.minecraft.core.ClientAsset$ResourceTexture>, java.util.Optional<net.minecraft.world.entity.player.PlayerModelType>);
-  public final java.lang.String toString();
-  public final int hashCode();
-  public final boolean equals(java.lang.Object);
-  public java.util.Optional<net.minecraft.core.ClientAsset$ResourceTexture> body();
-  public java.util.Optional<net.minecraft.core.ClientAsset$ResourceTexture> cape();
-  public java.util.Optional<net.minecraft.core.ClientAsset$ResourceTexture> elytra();
-  public java.util.Optional<net.minecraft.world.entity.player.PlayerModelType> model();
-  private static com.mojang.datafixers.kinds.App lambda$static$0(com.mojang.serialization.codecs.RecordCodecBuilder$Instance);
-  static {};
-}
-Compiled from "PlayerSkin.java"
-public final class net.minecraft.world.entity.player.PlayerSkin extends java.lang.Record {
-  private final net.minecraft.core.ClientAsset$Texture body;
-  private final net.minecraft.core.ClientAsset$Texture cape;
-  private final net.minecraft.core.ClientAsset$Texture elytra;
-  private final net.minecraft.world.entity.player.PlayerModelType model;
-  private final boolean secure;
-  public net.minecraft.world.entity.player.PlayerSkin(net.minecraft.core.ClientAsset$Texture, net.minecraft.core.ClientAsset$Texture, net.minecraft.core.ClientAsset$Texture, net.minecraft.world.entity.player.PlayerModelType, boolean);
-  public static net.minecraft.world.entity.player.PlayerSkin insecure(net.minecraft.core.ClientAsset$Texture, net.minecraft.core.ClientAsset$Texture, net.minecraft.core.ClientAsset$Texture, net.minecraft.world.entity.player.PlayerModelType);
-  public net.minecraft.world.entity.player.PlayerSkin with(net.minecraft.world.entity.player.PlayerSkin$Patch);
-  public final java.lang.String toString();
-  public final int hashCode();
-  public final boolean equals(java.lang.Object);
-  public net.minecraft.core.ClientAsset$Texture body();
-  public net.minecraft.core.ClientAsset$Texture cape();
-  public net.minecraft.core.ClientAsset$Texture elytra();
-  public net.minecraft.world.entity.player.PlayerModelType model();
-  public boolean secure();
 }
 == Identifier
 public final class net.minecraft.resources.Identifier implements java.lang.Comparable<net.minecraft.resources.Identifier> {
@@ -723,143 +863,3 @@ class net.minecraft.client.renderer.PlayerSkinRenderCache$1 extends com.google.c
   public com.mojang.authlib.GameProfile getGameProfile();
   public net.minecraft.client.renderer.texture.TextureManager getTextureManager();
   public net.minecraft.client.resources.SkinManager getSkinManager();
-== JAR: /home/runner/.gradle/caches/fabric-loom/minecraftMaven/net/minecraft/minecraft-common-deobf/26.3/minecraft-common-deobf-26.3.jar
-Compiled from "ClientAsset.java"
-public interface net.minecraft.core.ClientAsset {
-  public abstract net.minecraft.resources.Identifier id();
-}
-Compiled from "ClientAsset.java"
-public final class net.minecraft.core.ClientAsset$ResourceTexture extends java.lang.Record implements net.minecraft.core.ClientAsset$Texture {
-  private final net.minecraft.resources.Identifier id;
-  private final net.minecraft.resources.Identifier texturePath;
-  public static final com.mojang.serialization.Codec<net.minecraft.core.ClientAsset$ResourceTexture> CODEC;
-  public static final com.mojang.serialization.MapCodec<net.minecraft.core.ClientAsset$ResourceTexture> DEFAULT_FIELD_CODEC;
-  public static final net.minecraft.network.codec.StreamCodec<io.netty.buffer.ByteBuf, net.minecraft.core.ClientAsset$ResourceTexture> STREAM_CODEC;
-  public net.minecraft.core.ClientAsset$ResourceTexture(net.minecraft.resources.Identifier);
-  public net.minecraft.core.ClientAsset$ResourceTexture(net.minecraft.resources.Identifier, net.minecraft.resources.Identifier);
-  public final java.lang.String toString();
-  public final int hashCode();
-  public final boolean equals(java.lang.Object);
-  public net.minecraft.resources.Identifier id();
-  public net.minecraft.resources.Identifier texturePath();
-  private static java.lang.String lambda$new$0(java.lang.String);
-  static {};
-}
-Compiled from "PlayerSkin.java"
-public final class net.minecraft.world.entity.player.PlayerSkin extends java.lang.Record {
-  private final net.minecraft.core.ClientAsset$Texture body;
-  private final net.minecraft.core.ClientAsset$Texture cape;
-  private final net.minecraft.core.ClientAsset$Texture elytra;
-  private final net.minecraft.world.entity.player.PlayerModelType model;
-  private final boolean secure;
-  public net.minecraft.world.entity.player.PlayerSkin(net.minecraft.core.ClientAsset$Texture, net.minecraft.core.ClientAsset$Texture, net.minecraft.core.ClientAsset$Texture, net.minecraft.world.entity.player.PlayerModelType, boolean);
-  public static net.minecraft.world.entity.player.PlayerSkin insecure(net.minecraft.core.ClientAsset$Texture, net.minecraft.core.ClientAsset$Texture, net.minecraft.core.ClientAsset$Texture, net.minecraft.world.entity.player.PlayerModelType);
-  public net.minecraft.world.entity.player.PlayerSkin with(net.minecraft.world.entity.player.PlayerSkin$Patch);
-  public final java.lang.String toString();
-  public final int hashCode();
-  public final boolean equals(java.lang.Object);
-  public net.minecraft.core.ClientAsset$Texture body();
-  public net.minecraft.core.ClientAsset$Texture cape();
-  public net.minecraft.core.ClientAsset$Texture elytra();
-  public net.minecraft.world.entity.player.PlayerModelType model();
-  public boolean secure();
-}
-Compiled from "ClientAsset.java"
-public interface net.minecraft.core.ClientAsset$Texture extends net.minecraft.core.ClientAsset {
-  public abstract net.minecraft.resources.Identifier texturePath();
-}
-Compiled from "PlayerModelType.java"
-public final class net.minecraft.world.entity.player.PlayerModelType extends java.lang.Enum<net.minecraft.world.entity.player.PlayerModelType> implements net.minecraft.util.StringRepresentable {
-  public static final net.minecraft.world.entity.player.PlayerModelType SLIM;
-  public static final net.minecraft.world.entity.player.PlayerModelType WIDE;
-  public static final com.mojang.serialization.Codec<net.minecraft.world.entity.player.PlayerModelType> CODEC;
-  private static final java.util.function.Function<java.lang.String, net.minecraft.world.entity.player.PlayerModelType> NAME_LOOKUP;
-  public static final net.minecraft.network.codec.StreamCodec<io.netty.buffer.ByteBuf, net.minecraft.world.entity.player.PlayerModelType> STREAM_CODEC;
-  private final java.lang.String id;
-  private final java.lang.String legacyServicesId;
-  private static final net.minecraft.world.entity.player.PlayerModelType[] $VALUES;
-  public static net.minecraft.world.entity.player.PlayerModelType[] values();
-  public static net.minecraft.world.entity.player.PlayerModelType valueOf(java.lang.String);
-  private net.minecraft.world.entity.player.PlayerModelType(java.lang.String, java.lang.String);
-  public static net.minecraft.world.entity.player.PlayerModelType byLegacyServicesName(java.lang.String);
-  public java.lang.String getSerializedName();
-  private static net.minecraft.world.entity.player.PlayerModelType[] $values();
-  private static java.lang.Boolean lambda$static$2(net.minecraft.world.entity.player.PlayerModelType);
-  private static net.minecraft.world.entity.player.PlayerModelType lambda$static$1(java.lang.Boolean);
-  private static java.lang.String lambda$static$0(net.minecraft.world.entity.player.PlayerModelType);
-  static {};
-}
-Compiled from "PlayerSkin.java"
-public final class net.minecraft.world.entity.player.PlayerSkin$Patch extends java.lang.Record {
-  private final java.util.Optional<net.minecraft.core.ClientAsset$ResourceTexture> body;
-  private final java.util.Optional<net.minecraft.core.ClientAsset$ResourceTexture> cape;
-  private final java.util.Optional<net.minecraft.core.ClientAsset$ResourceTexture> elytra;
-  private final java.util.Optional<net.minecraft.world.entity.player.PlayerModelType> model;
-  public static final net.minecraft.world.entity.player.PlayerSkin$Patch EMPTY;
-  public static final com.mojang.serialization.MapCodec<net.minecraft.world.entity.player.PlayerSkin$Patch> MAP_CODEC;
-  public static final net.minecraft.network.codec.StreamCodec<io.netty.buffer.ByteBuf, net.minecraft.world.entity.player.PlayerSkin$Patch> STREAM_CODEC;
-  public net.minecraft.world.entity.player.PlayerSkin$Patch(java.util.Optional<net.minecraft.core.ClientAsset$ResourceTexture>, java.util.Optional<net.minecraft.core.ClientAsset$ResourceTexture>, java.util.Optional<net.minecraft.core.ClientAsset$ResourceTexture>, java.util.Optional<net.minecraft.world.entity.player.PlayerModelType>);
-  public static net.minecraft.world.entity.player.PlayerSkin$Patch create(java.util.Optional<net.minecraft.core.ClientAsset$ResourceTexture>, java.util.Optional<net.minecraft.core.ClientAsset$ResourceTexture>, java.util.Optional<net.minecraft.core.ClientAsset$ResourceTexture>, java.util.Optional<net.minecraft.world.entity.player.PlayerModelType>);
-  public final java.lang.String toString();
-  public final int hashCode();
-  public final boolean equals(java.lang.Object);
-  public java.util.Optional<net.minecraft.core.ClientAsset$ResourceTexture> body();
-  public java.util.Optional<net.minecraft.core.ClientAsset$ResourceTexture> cape();
-  public java.util.Optional<net.minecraft.core.ClientAsset$ResourceTexture> elytra();
-  public java.util.Optional<net.minecraft.world.entity.player.PlayerModelType> model();
-  private static com.mojang.datafixers.kinds.App lambda$static$0(com.mojang.serialization.codecs.RecordCodecBuilder$Instance);
-  static {};
-}
-Compiled from "ClientAsset.java"
-public final class net.minecraft.core.ClientAsset$DownloadedTexture extends java.lang.Record implements net.minecraft.core.ClientAsset$Texture {
-  private final net.minecraft.resources.Identifier texturePath;
-  private final java.lang.String url;
-  public net.minecraft.core.ClientAsset$DownloadedTexture(net.minecraft.resources.Identifier, java.lang.String);
-  public net.minecraft.resources.Identifier id();
-  public final java.lang.String toString();
-  public final int hashCode();
-  public final boolean equals(java.lang.Object);
-  public net.minecraft.resources.Identifier texturePath();
-  public java.lang.String url();
-}
-== Identifier
-public final class net.minecraft.resources.Identifier implements java.lang.Comparable<net.minecraft.resources.Identifier> {
-  public static final com.mojang.serialization.Codec<net.minecraft.resources.Identifier> CODEC;
-  public static final net.minecraft.network.codec.StreamCodec<io.netty.buffer.ByteBuf, net.minecraft.resources.Identifier> STREAM_CODEC;
-  public static final com.mojang.brigadier.exceptions.SimpleCommandExceptionType ERROR_INVALID;
-  public static final char NAMESPACE_SEPARATOR;
-  public static final java.lang.String DEFAULT_NAMESPACE;
-  public static final java.lang.String REALMS_NAMESPACE;
-  public static final java.lang.String ALLOWED_NAMESPACE_CHARACTERS;
-  public static net.minecraft.resources.Identifier fromNamespaceAndPath(java.lang.String, java.lang.String);
-  public static net.minecraft.resources.Identifier parse(java.lang.String);
-  public static net.minecraft.resources.Identifier withDefaultNamespace(java.lang.String);
-  public static net.minecraft.resources.Identifier tryParse(java.lang.String);
-  public static net.minecraft.resources.Identifier tryBuild(java.lang.String, java.lang.String);
-  public static net.minecraft.resources.Identifier bySeparator(java.lang.String, char);
-  public static net.minecraft.resources.Identifier tryBySeparator(java.lang.String, char);
-  public static com.mojang.serialization.DataResult<net.minecraft.resources.Identifier> read(java.lang.String);
-  public java.lang.String getPath();
-  public java.lang.String getNamespace();
-  public net.minecraft.resources.Identifier withPath(java.lang.String);
-  public net.minecraft.resources.Identifier withPath(java.util.function.UnaryOperator<java.lang.String>);
-  public net.minecraft.resources.Identifier withPrefix(java.lang.String);
-  public net.minecraft.resources.Identifier withSuffix(java.lang.String);
-  public java.lang.String toString();
-  public boolean equals(java.lang.Object);
-  public int hashCode();
-  public int compareTo(net.minecraft.resources.Identifier);
-  public java.nio.file.Path resolveAgainst(java.nio.file.Path);
-  public java.lang.String toDebugFileName();
-  public java.lang.String toLanguageKey();
-  public java.lang.String toShortLanguageKey();
-  public java.lang.String toShortString();
-  public java.lang.String toLanguageKey(java.lang.String);
-  public java.lang.String toLanguageKey(java.lang.String, java.lang.String);
-  public static net.minecraft.resources.Identifier read(com.mojang.brigadier.StringReader) throws com.mojang.brigadier.exceptions.CommandSyntaxException;
-  public static net.minecraft.resources.Identifier readNonEmpty(com.mojang.brigadier.StringReader) throws com.mojang.brigadier.exceptions.CommandSyntaxException;
-  public static boolean isAllowedInIdentifier(char);
-  public static boolean isValidPath(java.lang.String);
-  public static boolean isValidNamespace(java.lang.String);
-  public static boolean validPathChar(char);
-  public int compareTo(java.lang.Object);
