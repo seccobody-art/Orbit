@@ -11,33 +11,33 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public class OrbitClient implements ClientModInitializer {
-	public static final String MOD_ID = "orbit";
-	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
+    public static final String MOD_ID = "orbit";
+    public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
-	private static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(
-		Identifier.fromNamespaceAndPath(MOD_ID, "main")
-	);
+    private static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(
+        Identifier.fromNamespaceAndPath(MOD_ID, "main")
+    );
 
-	private static KeyMapping openSkinsKey;
+    private static KeyMapping openMenuKey;
 
-	@Override
-	public void onInitializeClient() {
-		openSkinsKey = KeyMappingHelper.registerKeyMapping(
-			new KeyMapping(
-				"key.orbit.open_skins",
-				InputConstants.KEY_K,
-				CATEGORY
-			)
-		);
+    @Override
+    public void onInitializeClient() {
+        openMenuKey = KeyMappingHelper.registerKeyMapping(
+            new KeyMapping(
+                "key.orbit.open_skins",
+                InputConstants.KEY_K,
+                CATEGORY
+            )
+        );
 
-		ClientTickEvents.END_CLIENT_TICK.register(client -> {
-			while (openSkinsKey.consumeClick()) {
-				if (client.player != null) {
-					client.gui.setScreen(new OrbitSkinScreen(Component.literal("Orbit Skins"), null));
-				}
-			}
-		});
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            while (openMenuKey.consumeClick()) {
+                if (client.player != null) {
+                    client.gui.setScreen(new OrbitMenuScreen(Component.literal("Orbit"), null));
+                }
+            }
+        });
 
-		LOGGER.info("Orbit yuklendi!");
-	}
+        LOGGER.info("Orbit yuklendi!");
+    }
 }
